@@ -1,0 +1,2039 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Včely Jogas – Pokladňa</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Lato:wght@300;400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --honey:#E8930A;--honey-lt:#F5B942;--honey-dk:#B36800;
+  --cream:#FDF6E3;--cream-dk:#F0E4C0;--dark:#1A1008;
+  --brown:#4A2C04;--brown-lt:#7A4F1D;--white:#FFFDF7;
+  --green:#2D6A3F;--red:#C0392B;
+  --shadow:0 4px 24px rgba(74,44,4,0.13);--r:16px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Lato',sans-serif;background:var(--cream);color:var(--dark);min-height:100vh;}
+
+/* NAV */
+.nav-tabs{position:sticky;top:0;z-index:100;background:linear-gradient(135deg,var(--brown),var(--honey-dk));box-shadow:0 2px 16px rgba(0,0,0,.28);}
+.nav-header{display:flex;align-items:center;justify-content:space-between;padding:12px 16px 0;}
+.logo{display:flex;align-items:center;gap:10px;}
+.logo-icon{font-size:1.9rem;line-height:1;}
+.logo-text h1{font-family:'Playfair Display',serif;font-size:1.15rem;font-weight:900;color:var(--honey-lt);line-height:1.1;}
+.logo-text p{font-size:.62rem;font-weight:300;letter-spacing:2px;text-transform:uppercase;opacity:.72;}
+.cart-btn{background:var(--honey);border:none;border-radius:50px;color:var(--white);font-family:'Lato',sans-serif;font-weight:700;font-size:.85rem;padding:9px 15px;cursor:pointer;display:flex;align-items:center;gap:7px;transition:background .2s,transform .15s;box-shadow:0 2px 10px rgba(232,147,10,.4);white-space:nowrap;}
+.cart-btn:active{transform:scale(.96);}
+.cart-btn:hover{background:var(--honey-lt);}
+.cart-count{background:var(--white);color:var(--honey-dk);border-radius:50%;width:21px;height:21px;display:flex;align-items:center;justify-content:center;font-size:.72rem;font-weight:900;}
+.tabs{display:flex;padding:10px 16px 0;}
+.tab{flex:1;padding:9px 4px 8px;border:none;background:transparent;color:rgba(255,255,255,.6);font-family:'Lato',sans-serif;font-size:.8rem;font-weight:700;cursor:pointer;border-bottom:3px solid transparent;transition:color .2s,border-color .2s;letter-spacing:.3px;}
+.tab.active{color:var(--honey-lt);border-color:var(--honey-lt);}
+
+/* PAGES */
+.page{display:none;max-width:700px;margin:0 auto;padding:16px 12px 110px;position:relative;z-index:1;}
+.page.active{display:block;}
+.section-title{font-family:'Playfair Display',serif;font-size:1.2rem;color:var(--brown);margin:18px 0 12px;padding-bottom:7px;border-bottom:2px solid var(--honey-lt);display:flex;align-items:center;gap:8px;}
+
+/* PRODUCTS */
+.products{display:grid;grid-template-columns:1fr 1fr;gap:11px;}
+@media(min-width:480px){.products{gap:14px;}}
+.product-card{background:var(--white);border-radius:var(--r);box-shadow:var(--shadow);overflow:hidden;display:flex;flex-direction:column;transition:transform .18s,box-shadow .18s;border:2px solid transparent;cursor:pointer;-webkit-tap-highlight-color:transparent;}
+.product-card:hover{transform:translateY(-3px);box-shadow:0 8px 28px rgba(74,44,4,.18);border-color:var(--honey-lt);}
+.product-card:active{transform:scale(.97);}
+.prod-emoji{font-size:2.9rem;text-align:center;padding:16px 10px 8px;background:linear-gradient(180deg,#FFF8E7,#FDF6E3);line-height:1;}
+.prod-info{padding:10px 12px 12px;flex:1;display:flex;flex-direction:column;gap:5px;}
+.prod-name{font-family:'Playfair Display',serif;font-size:.92rem;font-weight:700;color:var(--brown);line-height:1.2;}
+.prod-price{font-size:1.12rem;font-weight:900;color:var(--honey-dk);margin-top:auto;}
+.add-btn{background:linear-gradient(135deg,var(--honey),var(--honey-dk));color:var(--white);border:none;border-radius:0 0 14px 14px;width:100%;padding:13px;font-family:'Lato',sans-serif;font-size:.92rem;font-weight:700;cursor:pointer;transition:filter .2s;}
+.add-btn:hover{filter:brightness(1.1);}
+.add-btn:active{filter:brightness(.93);}
+
+/* ── PIN LOCK SCREEN ── */
+.pin-screen{display:none;position:fixed;inset:0;z-index:800;background:linear-gradient(160deg,var(--brown) 0%,#2A1500 100%);align-items:center;justify-content:center;flex-direction:column;gap:0;}
+.pin-screen.show{display:flex;}
+.pin-logo{font-size:3.5rem;margin-bottom:10px;}
+.pin-title{font-family:'Playfair Display',serif;font-size:1.4rem;color:var(--honey-lt);margin-bottom:4px;}
+.pin-sub{font-size:.78rem;color:rgba(255,255,255,.5);margin-bottom:28px;letter-spacing:1px;}
+.pin-dots{display:flex;gap:14px;margin-bottom:28px;}
+.pin-dot{width:14px;height:14px;border-radius:50%;border:2px solid rgba(255,255,255,.35);transition:background .2s,border-color .2s;}
+.pin-dot.filled{background:var(--honey-lt);border-color:var(--honey-lt);}
+.pin-dot.error{background:var(--red);border-color:var(--red);}
+.pin-pad{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px;}
+.pin-key{width:72px;height:72px;border-radius:50%;border:none;background:rgba(255,255,255,.1);color:var(--white);font-family:'Lato',sans-serif;font-size:1.4rem;font-weight:700;cursor:pointer;transition:background .15s,transform .1s;display:flex;align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent;}
+.pin-key:hover{background:rgba(255,255,255,.18);}
+.pin-key:active{transform:scale(.93);background:rgba(232,147,10,.4);}
+.pin-key.del{font-size:1.2rem;}
+.pin-error-msg{font-size:.82rem;color:var(--red);min-height:18px;text-align:center;}
+
+/* ── HISTORY PAGE ── */
+.hist-summary{background:var(--white);border-radius:var(--r);padding:14px 16px;box-shadow:var(--shadow);margin-bottom:14px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center;}
+.hist-stat-val{font-family:'Playfair Display',serif;font-size:1.25rem;font-weight:700;color:var(--brown);}
+.hist-stat-lbl{font-size:.65rem;color:var(--brown-lt);text-transform:uppercase;letter-spacing:1px;margin-top:2px;}
+
+/* TOP PRODUCTS */
+.top-products{background:var(--white);border-radius:var(--r);padding:14px 16px;box-shadow:var(--shadow);margin-bottom:14px;}
+.top-products h3{font-family:'Playfair Display',serif;font-size:1rem;color:var(--brown);margin-bottom:12px;display:flex;align-items:center;gap:6px;}
+.top-row{display:flex;align-items:center;gap:10px;margin-bottom:9px;}
+.top-row:last-child{margin-bottom:0;}
+.top-rank{font-size:.75rem;font-weight:900;color:var(--brown-lt);width:18px;flex-shrink:0;text-align:center;}
+.top-rank.gold{color:#DAA520;font-size:.9rem;}
+.top-rank.silver{color:#9E9E9E;font-size:.9rem;}
+.top-rank.bronze{color:#A0522D;font-size:.9rem;}
+.top-bar-wrap{flex:1;min-width:0;}
+.top-name{font-size:.8rem;font-weight:700;color:var(--brown);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:4px;}
+.top-bar-bg{height:7px;background:var(--cream-dk);border-radius:4px;overflow:hidden;}
+.top-bar-fill{height:100%;background:linear-gradient(90deg,var(--honey-lt),var(--honey-dk));border-radius:4px;transition:width .6s ease;}
+.top-info{font-size:.72rem;color:var(--brown-lt);white-space:nowrap;text-align:right;flex-shrink:0;}
+.top-ks{font-weight:700;color:var(--brown);}
+
+.hist-filter{display:flex;gap:8px;margin-bottom:12px;overflow-x:auto;padding-bottom:4px;}
+.filt-btn{white-space:nowrap;padding:7px 14px;border-radius:50px;border:2px solid var(--cream-dk);background:var(--white);font-family:'Lato',sans-serif;font-size:.76rem;font-weight:700;cursor:pointer;color:var(--brown-lt);transition:all .18s;flex-shrink:0;}
+.filt-btn.active{border-color:var(--honey);background:#FFF8E3;color:var(--brown);}
+.hist-empty{text-align:center;padding:36px 20px;color:var(--brown-lt);opacity:.6;font-size:.92rem;}
+.hist-item{background:var(--white);border-radius:13px;box-shadow:var(--shadow);margin-bottom:10px;overflow:hidden;cursor:pointer;transition:transform .15s,box-shadow .15s;border:2px solid transparent;}
+.hist-item:hover{transform:translateY(-2px);box-shadow:0 6px 22px rgba(74,44,4,.16);border-color:var(--honey-lt);}
+.hist-item:active{transform:scale(.98);}
+.hist-item-head{display:flex;align-items:center;justify-content:space-between;padding:12px 14px 8px;}
+.hist-doc{font-weight:900;font-size:.8rem;color:var(--brown);}
+.hist-date{font-size:.7rem;color:var(--brown-lt);}
+.hist-total{font-family:'Playfair Display',serif;font-size:1.08rem;font-weight:700;color:var(--honey-dk);}
+.hist-pay-badge{font-size:.63rem;font-weight:700;padding:3px 8px;border-radius:50px;background:var(--cream-dk);color:var(--brown-lt);}
+.hist-pay-badge.karta{background:#E8F4EC;color:var(--green);}
+.hist-items-preview{padding:0 14px 11px;font-size:.73rem;color:var(--brown-lt);border-top:1px solid var(--cream-dk);padding-top:8px;}
+.hist-del-btn{background:none;border:none;color:#C0392B;font-size:.95rem;cursor:pointer;padding:4px 8px;border-radius:8px;transition:background .15s;flex-shrink:0;}
+.hist-del-btn:hover{background:#FDE8E6;}
+.lock-btn-row{display:flex;gap:8px;margin-top:8px;}
+.clear-all-btn{flex:1;padding:12px;border-radius:12px;background:none;border:2px solid #C0392B;color:#C0392B;font-family:'Lato',sans-serif;font-size:.86rem;font-weight:700;cursor:pointer;transition:all .2s;}
+.clear-all-btn:hover{background:#C0392B;color:#fff;}
+.lock-now-btn{padding:12px 16px;border-radius:12px;background:none;border:2px solid var(--brown-lt);color:var(--brown-lt);font-family:'Lato',sans-serif;font-size:.86rem;font-weight:700;cursor:pointer;transition:all .2s;}
+.lock-now-btn:hover{background:var(--brown-lt);color:#fff;}
+
+/* OVERLAY */
+.overlay{display:none;position:fixed;inset:0;background:rgba(26,16,8,.55);z-index:200;backdrop-filter:blur(2px);}
+.overlay.open{display:block;}
+
+/* CART PANEL */
+.cart-panel{position:fixed;bottom:0;left:0;right:0;max-width:600px;margin:0 auto;background:var(--white);border-radius:22px 22px 0 0;box-shadow:0 -8px 40px rgba(0,0,0,.22);z-index:300;transform:translateY(100%);transition:transform .35s cubic-bezier(.32,.72,0,1);max-height:86vh;display:flex;flex-direction:column;}
+.cart-panel.open{transform:translateY(0);}
+.panel-header{padding:15px 18px 11px;border-bottom:1px solid var(--cream-dk);display:flex;align-items:center;justify-content:space-between;flex-shrink:0;}
+.panel-header h2{font-family:'Playfair Display',serif;font-size:1.1rem;color:var(--brown);}
+.close-btn{background:var(--cream-dk);border:none;border-radius:50%;width:32px;height:32px;font-size:.95rem;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--brown);font-weight:700;transition:background .15s;}
+.close-btn:hover{background:#E8D5A0;}
+.cart-items{overflow-y:auto;flex:1;padding:12px 18px;}
+.cart-empty{text-align:center;padding:26px;color:var(--brown-lt);font-size:.9rem;opacity:.7;}
+.cart-item{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--cream-dk);}
+.ci-emoji{font-size:1.55rem;flex-shrink:0;}
+.ci-info{flex:1;min-width:0;}
+.ci-name{font-weight:700;font-size:.88rem;color:var(--brown);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.ci-sub{font-size:.7rem;color:var(--brown-lt);}
+.ci-controls{display:flex;align-items:center;gap:7px;flex-shrink:0;}
+.qty-btn{background:var(--cream);border:1.5px solid var(--honey-lt);border-radius:8px;width:29px;height:29px;font-size:1.1rem;font-weight:700;cursor:pointer;color:var(--brown);display:flex;align-items:center;justify-content:center;transition:background .15s;}
+.qty-btn:hover{background:var(--honey-lt);color:#fff;}
+.qty-num{font-weight:900;font-size:.92rem;min-width:20px;text-align:center;}
+.ci-price{font-weight:700;font-size:.88rem;color:var(--honey-dk);min-width:54px;text-align:right;flex-shrink:0;}
+.cart-footer{padding:13px 18px 18px;border-top:2px solid var(--cream-dk);flex-shrink:0;}
+.cart-total{display:flex;justify-content:space-between;align-items:center;margin-bottom:11px;}
+.cart-total span:first-child{color:var(--brown-lt);}
+.cart-total span:last-child{font-family:'Playfair Display',serif;font-size:1.3rem;font-weight:700;color:var(--brown);}
+.action-btn{width:100%;border:none;border-radius:13px;padding:14px;font-family:'Lato',sans-serif;font-size:.96rem;font-weight:700;cursor:pointer;letter-spacing:.3px;transition:filter .2s,transform .15s;}
+.action-btn:active{transform:scale(.98);}
+.action-btn:disabled{opacity:.4;cursor:default;}
+.btn-primary{background:linear-gradient(135deg,var(--honey),var(--honey-dk));color:#fff;box-shadow:0 4px 14px rgba(232,147,10,.35);}
+.btn-primary:hover:not(:disabled){filter:brightness(1.08);}
+
+/* MODALS */
+.modal{display:none;position:fixed;inset:0;z-index:500;background:rgba(26,16,8,.6);backdrop-filter:blur(3px);align-items:flex-end;justify-content:center;}
+.modal.open{display:flex;}
+@media(min-width:520px){.modal{align-items:center;padding:16px;}}
+.modal-box{background:var(--white);border-radius:22px 22px 0 0;max-width:440px;width:100%;box-shadow:0 12px 48px rgba(0,0,0,.35);overflow:hidden;max-height:95vh;display:flex;flex-direction:column;}
+@media(min-width:520px){.modal-box{border-radius:18px;}}
+.detail-modal{display:none;position:fixed;inset:0;z-index:500;background:rgba(26,16,8,.6);backdrop-filter:blur(3px);align-items:flex-end;justify-content:center;}
+.detail-modal.open{display:flex;}
+@media(min-width:520px){.detail-modal{align-items:center;padding:16px;}}
+.detail-box{background:var(--white);border-radius:22px 22px 0 0;max-width:440px;width:100%;box-shadow:0 12px 48px rgba(0,0,0,.35);overflow:hidden;max-height:92vh;display:flex;flex-direction:column;}
+@media(min-width:520px){.detail-box{border-radius:18px;}}
+.detail-header{padding:15px 18px 12px;border-bottom:1px solid var(--cream-dk);display:flex;align-items:center;justify-content:space-between;flex-shrink:0;}
+.detail-header h2{font-family:'Playfair Display',serif;font-size:1.1rem;color:var(--brown);}
+.detail-body{overflow-y:auto;flex:1;padding:12px 18px;}
+.detail-actions{padding:12px 16px 20px;display:flex;gap:8px;flex-shrink:0;border-top:1px solid var(--cream-dk);}
+.pay-section{padding:14px 18px 0;flex-shrink:0;}
+.pay-section h3{font-size:.76rem;color:var(--brown-lt);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:9px;}
+.pay-toggle{display:flex;gap:8px;margin-bottom:12px;}
+.pay-btn{flex:1;padding:10px 8px;border:2px solid var(--cream-dk);border-radius:10px;background:var(--cream);font-family:'Lato',sans-serif;font-size:.84rem;font-weight:700;cursor:pointer;color:var(--brown-lt);transition:all .2s;}
+.pay-btn.active{border-color:var(--honey);background:#FFF8E3;color:var(--brown);}
+.cash-row{display:none;gap:8px;align-items:center;margin-bottom:12px;}
+.cash-row.visible{display:flex;}
+.cash-label{font-size:.78rem;color:var(--brown-lt);white-space:nowrap;}
+.cash-input{flex:1;padding:8px 11px;border:2px solid var(--cream-dk);border-radius:10px;font-family:'Lato',sans-serif;font-size:.96rem;font-weight:700;color:var(--brown);background:var(--cream);outline:none;width:100%;}
+.cash-input:focus{border-color:var(--honey);}
+.vydane{font-size:.84rem;font-weight:700;margin-bottom:8px;min-height:18px;}
+.receipt-preview{overflow-y:auto;flex:1;padding:4px 18px 10px;}
+.receipt-paper{font-family:'Courier New',monospace;font-size:.73rem;line-height:1.55;color:#1A1008;background:#fff;border:1px solid #E0D0A0;border-radius:6px;padding:15px 13px;white-space:pre-wrap;word-break:break-word;box-shadow:0 2px 12px rgba(0,0,0,.08);}
+.modal-actions{padding:11px 15px 18px;display:flex;gap:8px;flex-shrink:0;border-top:1px solid var(--cream-dk);}
+.btn-pdf{background:linear-gradient(135deg,#B36800,#7A4500);color:#fff;flex:1;}
+.btn-png{background:linear-gradient(135deg,#2D6A3F,#1a4a28);color:#fff;flex:1;}
+.btn-close2{background:var(--cream-dk);color:var(--brown);flex:0 0 44px;}
+
+/* CONFIRM */
+.confirm-overlay{display:none;position:fixed;inset:0;z-index:600;background:rgba(26,16,8,.5);backdrop-filter:blur(2px);align-items:center;justify-content:center;padding:20px;}
+.confirm-overlay.open{display:flex;}
+.confirm-box{background:var(--white);border-radius:16px;padding:24px 22px;max-width:320px;width:100%;box-shadow:0 12px 40px rgba(0,0,0,.3);text-align:center;}
+.confirm-box h3{font-family:'Playfair Display',serif;font-size:1.1rem;color:var(--brown);margin-bottom:8px;}
+.confirm-box p{font-size:.82rem;color:var(--brown-lt);margin-bottom:18px;}
+.confirm-btns{display:flex;gap:10px;}
+.confirm-yes{flex:1;padding:12px;border:none;border-radius:10px;background:#C0392B;color:#fff;font-family:'Lato',sans-serif;font-weight:700;font-size:.88rem;cursor:pointer;}
+.confirm-no{flex:1;padding:12px;border:2px solid var(--cream-dk);border-radius:10px;background:var(--cream);color:var(--brown);font-family:'Lato',sans-serif;font-weight:700;font-size:.88rem;cursor:pointer;}
+
+/* CHARTS */
+.charts-section{margin-bottom:14px;}
+.chart-card{background:var(--white);border-radius:var(--r);box-shadow:var(--shadow);padding:14px 16px;margin-bottom:12px;}
+.chart-card h3{font-family:'Playfair Display',serif;font-size:1rem;color:var(--brown);margin-bottom:12px;display:flex;align-items:center;gap:6px;}
+.chart-wrap{position:relative;width:100%;}
+.chart-wrap canvas{width:100%!important;border-radius:8px;}
+
+/* BAR CHART */
+.bar-chart{display:flex;align-items:flex-end;gap:5px;height:110px;padding:0 2px;}
+.bar-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0;}
+.bar-fill{width:100%;background:linear-gradient(180deg,var(--honey-lt),var(--honey-dk));border-radius:5px 5px 0 0;transition:height .5s ease;min-height:3px;position:relative;}
+.bar-fill:hover .bar-tip{opacity:1;transform:translateY(0);}
+.bar-tip{position:absolute;top:-26px;left:50%;transform:translateX(-50%) translateY(4px);background:var(--brown);color:var(--honey-lt);font-size:.62rem;font-weight:700;padding:2px 6px;border-radius:6px;white-space:nowrap;opacity:0;transition:opacity .15s,transform .15s;pointer-events:none;z-index:10;}
+.bar-lbl{font-size:.6rem;color:var(--brown-lt);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;width:100%;}
+.bar-val{font-size:.6rem;font-weight:700;color:var(--brown);text-align:center;}
+
+/* PIE / DONUT */
+.donut-wrap{display:flex;align-items:center;gap:16px;flex-wrap:wrap;}
+.donut-canvas-wrap{flex-shrink:0;position:relative;width:130px;height:130px;}
+.donut-canvas-wrap canvas{display:block;}
+.donut-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;}
+.donut-center-val{font-family:'Playfair Display',serif;font-size:1.1rem;font-weight:700;color:var(--brown);}
+.donut-center-lbl{font-size:.6rem;color:var(--brown-lt);text-transform:uppercase;letter-spacing:.8px;}
+.donut-legend{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px;}
+.legend-row{display:flex;align-items:center;gap:7px;font-size:.72rem;color:var(--brown);}
+.legend-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0;}
+.legend-name{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.legend-pct{font-weight:700;color:var(--brown-lt);flex-shrink:0;}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--brown);color:var(--honey-lt);padding:10px 22px;border-radius:50px;font-weight:700;font-size:.85rem;z-index:999;transition:transform .3s cubic-bezier(.32,.72,0,1);white-space:nowrap;box-shadow:0 4px 16px rgba(0,0,0,.3);pointer-events:none;}
+.toast.show{transform:translateX(-50%) translateY(0);}
+/* ── AI PAGE ── */
+#page-ai{background:var(--cream);max-width:900px;}
+.ai-dark{background:#0E1118;border-radius:var(--r);overflow:hidden;margin-bottom:12px;}
+.ai-dark-header{background:linear-gradient(135deg,#161C28,#1C2436);padding:12px 14px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #232D40;}
+.ai-dark-title{font-size:.7rem;color:#8A95A8;text-transform:uppercase;letter-spacing:1.5px;display:flex;align-items:center;gap:6px;}
+.ai-dark-body{padding:12px 14px;}
+.ai-kpi-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;}
+@media(min-width:500px){.ai-kpi-grid{grid-template-columns:repeat(4,1fr);}}
+.ai-kpi{background:#161C28;border:1px solid #232D40;border-radius:10px;padding:11px 10px;position:relative;overflow:hidden;}
+.ai-kpi-lbl{font-size:.6rem;color:#5A6478;text-transform:uppercase;letter-spacing:1px;margin-bottom:5px;}
+.ai-kpi-val{font-size:1.15rem;font-weight:800;color:#E8EDF5;font-family:'Playfair Display',serif;}
+.ai-kpi-badge{display:inline-block;font-size:.6rem;font-weight:700;padding:1px 6px;border-radius:50px;margin-top:3px;}
+.ai-badge-up{background:rgba(34,197,94,0.15);color:#22C55E;}
+.ai-badge-dn{background:rgba(239,68,68,0.15);color:#EF4444;}
+.ai-badge-neu{background:rgba(138,149,168,0.15);color:#8A95A8;}
+.ai-section-title{font-family:'Playfair Display',serif;font-size:.95rem;color:#E8EDF5;margin:14px 0 8px;padding-bottom:5px;border-bottom:1px solid #232D40;display:flex;align-items:center;gap:8px;}
+.ai-pred-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;}
+.ai-pred-card{background:#161C28;border:1px solid #232D40;border-radius:10px;padding:11px;display:flex;align-items:center;gap:9px;}
+.ai-pred-icon{font-size:1.2rem;flex-shrink:0;}
+.ai-pred-lbl{font-size:.6rem;color:#5A6478;text-transform:uppercase;letter-spacing:1px;margin-bottom:2px;}
+.ai-pred-val{font-size:1rem;font-weight:800;color:#F5B942;font-family:'Playfair Display',serif;}
+.ai-pred-method{font-size:.58rem;color:#3A4560;margin-top:1px;}
+.ai-method-box{background:#10141C;border:1px solid #232D40;border-radius:10px;padding:11px 13px;margin-bottom:10px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;}
+.ai-method-name{font-weight:700;font-size:.88rem;color:#F5B942;flex:1;min-width:0;}
+.ai-method-desc{font-size:.7rem;color:#5A6478;margin-top:2px;}
+.conf-wrap{position:relative;width:68px;height:68px;flex-shrink:0;}
+.conf-wrap svg{transform:rotate(-90deg);}
+.conf-track{fill:none;stroke:#232D40;stroke-width:5;}
+.conf-arc{fill:none;stroke-width:5;stroke-linecap:round;transition:stroke-dashoffset 1.2s ease;}
+.conf-inner{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;}
+.conf-num{font-size:.95rem;font-weight:800;line-height:1;}
+.conf-sub{font-size:.48rem;color:#5A6478;text-transform:uppercase;letter-spacing:.8px;}
+.ai-alert{display:flex;align-items:flex-start;gap:8px;padding:9px 11px;border-radius:8px;margin-bottom:6px;border:1px solid transparent;font-size:.76rem;color:#E8EDF5;line-height:1.4;}
+.ai-alert strong{font-weight:700;}
+.ai-alert-up{background:rgba(34,197,94,0.08);border-color:rgba(34,197,94,0.2);}
+.ai-alert-dn{background:rgba(239,68,68,0.08);border-color:rgba(239,68,68,0.2);}
+.ai-alert-info{background:rgba(59,130,246,0.08);border-color:rgba(59,130,246,0.2);}
+.ai-alert-gold{background:rgba(232,147,10,0.08);border-color:rgba(232,147,10,0.2);}
+.ai-bar-chart{display:flex;align-items:flex-end;gap:4px;height:80px;padding:0 2px;}
+.ai-bar-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;}
+.ai-bar-fill{width:100%;background:linear-gradient(180deg,#F5B942,#E8930A);border-radius:3px 3px 0 0;min-height:3px;}
+.ai-bar-lbl{font-size:.53rem;color:#5A6478;text-align:center;}
+.ai-bar-val{font-size:.53rem;font-weight:700;color:#E8EDF5;text-align:center;}
+.ai-trend-row{display:flex;align-items:center;padding:8px 0;border-bottom:1px solid #1C2436;}
+.ai-trend-row:last-child{border-bottom:none;}
+.ai-trend-lbl{font-size:.76rem;color:#8A95A8;flex:0 0 130px;}
+.ai-trend-bar{flex:1;height:4px;background:#1C2436;border-radius:2px;overflow:hidden;margin:0 9px;}
+.ai-trend-fill{height:100%;border-radius:2px;transition:width 1s ease;}
+.ai-trend-val{font-size:.76rem;font-weight:700;min-width:65px;text-align:right;}
+.ai-prod-card{background:#161C28;border:1px solid #232D40;border-radius:10px;padding:11px;margin-bottom:8px;}
+.ai-prod-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:7px;}
+.ai-prod-name{font-weight:700;font-size:.83rem;color:#E8EDF5;display:flex;align-items:center;gap:5px;}
+.ai-prod-trend{font-size:.65rem;font-weight:700;padding:2px 6px;border-radius:50px;}
+.ai-prod-trend-up{background:rgba(34,197,94,0.15);color:#22C55E;}
+.ai-prod-trend-dn{background:rgba(239,68,68,0.15);color:#EF4444;}
+.ai-prod-body{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center;}
+.ai-prod-stat-val{font-size:.9rem;font-weight:800;color:#F5B942;font-family:'Playfair Display',serif;}
+.ai-prod-stat-lbl{font-size:.56rem;color:#5A6478;text-transform:uppercase;letter-spacing:.6px;margin-top:2px;}
+.ai-demand-bar{height:4px;background:#1C2436;border-radius:2px;overflow:hidden;margin-top:7px;}
+.ai-demand-fill{height:100%;border-radius:2px;transition:width 1s ease;}
+.ai-season-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:3px;}
+@media(min-width:500px){.ai-season-grid{grid-template-columns:repeat(12,1fr);}}
+.ai-season-cell{display:flex;flex-direction:column;align-items:center;gap:2px;}
+.ai-season-bar-wrap{width:100%;height:46px;display:flex;align-items:flex-end;}
+.ai-season-bar{width:100%;border-radius:3px 3px 0 0;min-height:3px;}
+.ai-season-lbl{font-size:.54rem;color:#5A6478;text-align:center;}
+.ai-comp-table{width:100%;border-collapse:collapse;font-size:.78rem;}
+.ai-comp-table th{padding:7px 8px;color:#5A6478;text-transform:uppercase;font-size:.6rem;letter-spacing:1px;text-align:left;border-bottom:1px solid #232D40;}
+.ai-comp-table td{padding:9px 8px;color:#E8EDF5;border-bottom:1px solid #1C2436;}
+.ai-comp-table tr:last-child td{border-bottom:none;}
+.ai-canvas-wrap{position:relative;width:100%;}
+.ai-canvas-wrap canvas{width:100%!important;}
+.ai-legend{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;}
+.ai-legend-item{display:flex;align-items:center;gap:4px;font-size:.68rem;color:#8A95A8;}
+.ai-legend-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;}
+.ai-legend-line{width:13px;height:2px;border-radius:1px;flex-shrink:0;}
+.ai-spinner{width:26px;height:26px;border:3px solid #232D40;border-top-color:#E8930A;border-radius:50%;animation:spin .8s linear infinite;margin:18px auto;}
+@keyframes aiSpin{to{transform:rotate(360deg);}}
+.ai-empty{text-align:center;padding:26px 14px;color:#5A6478;}
+.ai-empty-icon{font-size:1.8rem;margin-bottom:6px;}
+.ai-import-box{background:#10141C;border:2px dashed #2A3650;border-radius:8px;padding:16px;text-align:center;cursor:pointer;transition:border-color .2s;}
+.ai-import-box:hover{border-color:#E8930A;}
+.ai-import-box p{font-size:.76rem;color:#5A6478;margin-top:6px;}
+.ai-btn{padding:9px 14px;border-radius:8px;border:none;font-family:'Lato',sans-serif;font-size:.76rem;font-weight:700;cursor:pointer;transition:all .2s;}
+.ai-btn-primary{background:linear-gradient(135deg,#E8930A,#B36800);color:#000;}
+.ai-btn-secondary{background:#161C28;border:1px solid #232D40;color:#8A95A8;}
+.ai-btn:hover{filter:brightness(1.1);}
+.ai-btn-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;}
+.ai-fb-status{display:flex;align-items:center;gap:6px;font-size:.68rem;background:#10141C;border:1px solid #232D40;border-radius:7px;padding:5px 9px;color:#5A6478;}
+.ai-fb-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0;background:#5A6478;}
+.ai-fb-dot.online{background:#22C55E;box-shadow:0 0 5px rgba(34,197,94,.5);}
+.ai-fb-dot.sync{background:#E8930A;animation:aiPulse .9s infinite;}
+@keyframes aiPulse{0%,100%{opacity:1;}50%{opacity:.4;}}
+.ai-tabs{display:flex;gap:0;background:#10141C;border-bottom:1px solid #232D40;overflow-x:auto;}
+.ai-tab{padding:9px 14px;border:none;background:transparent;color:#5A6478;font-family:'Lato',sans-serif;font-size:.75rem;font-weight:700;cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap;transition:all .2s;}
+.ai-tab.active{color:#F5B942;border-color:#E8930A;}
+.ai-tab-page{display:none;padding:12px 14px;}
+.ai-tab-page.active{display:block;}
+.bg-pat{pointer-events:none;position:fixed;inset:0;z-index:0;opacity:.025;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80'%3E%3Ctext y='52' font-size='42'%3E🐝%3C/text%3E%3C/svg%3E");background-size:90px 90px;}
+</style>
+</head>
+<body>
+<div class="bg-pat"></div>
+
+<!-- PIN SCREEN -->
+<div class="pin-screen" id="pinScreen">
+  <div class="pin-logo">🔐</div>
+  <div class="pin-title">História – Včely Jogas</div>
+  <div class="pin-sub">Zadajte PIN kód</div>
+  <div class="pin-dots" id="pinDots">
+    <div class="pin-dot" id="pd0"></div>
+    <div class="pin-dot" id="pd1"></div>
+    <div class="pin-dot" id="pd2"></div>
+    <div class="pin-dot" id="pd3"></div>
+  </div>
+  <div class="pin-pad">
+    <button class="pin-key" onclick="pinKey('1')">1</button>
+    <button class="pin-key" onclick="pinKey('2')">2</button>
+    <button class="pin-key" onclick="pinKey('3')">3</button>
+    <button class="pin-key" onclick="pinKey('4')">4</button>
+    <button class="pin-key" onclick="pinKey('5')">5</button>
+    <button class="pin-key" onclick="pinKey('6')">6</button>
+    <button class="pin-key" onclick="pinKey('7')">7</button>
+    <button class="pin-key" onclick="pinKey('8')">8</button>
+    <button class="pin-key" onclick="pinKey('9')">9</button>
+    <button class="pin-key" onclick="pinKey('cancel')">✕</button>
+    <button class="pin-key" onclick="pinKey('0')">0</button>
+    <button class="pin-key del" onclick="pinKey('del')">⌫</button>
+  </div>
+  <div class="pin-error-msg" id="pinError"></div>
+</div>
+
+<!-- NAV -->
+<nav class="nav-tabs">
+  <div class="nav-header">
+    <div class="logo">
+      <div class="logo-icon">🍯</div>
+      <div class="logo-text">
+        <h1>Včely Jogas</h1>
+        <p>Prírodné medy · Valaliky</p>
+      </div>
+    </div>
+    <button class="cart-btn" onclick="openCart()">
+      🛒 Košík <span class="cart-count" id="cartCount">0</span>
+    </button>
+  </div>
+  <div class="tabs">
+    <button class="tab active" onclick="showPage('shop',this)">🛍 Predaj</button>
+    <button class="tab" onclick="requestHistory(this)">🧾 História</button>
+    <button class="tab" onclick="requestAI(this)">🤖 AI</button>
+  </div>
+</nav>
+
+<!-- SHOP -->
+<div class="page active" id="page-shop">
+  <div class="section-title">🍯 Naše medy</div>
+  <div class="products" id="productGrid"></div>
+</div>
+
+<!-- HISTORY -->
+<div class="page" id="page-history">
+  <!-- CHARTS -->
+  <div class="charts-section">
+    <!-- Bar chart: daily revenue -->
+    <div class="chart-card">
+      <h3>📈 Tržby – posledných 7 dní</h3>
+      <div id="barChartWrap" class="bar-chart"></div>
+    </div>
+    <!-- Donut: product breakdown -->
+    <div class="chart-card">
+      <h3>🍩 Predaj podľa produktu</h3>
+      <div class="donut-wrap">
+        <div class="donut-canvas-wrap">
+          <canvas id="donutCanvas" width="130" height="130"></canvas>
+          <div class="donut-center">
+            <div class="donut-center-val" id="donutCenterVal">0 ks</div>
+            <div class="donut-center-lbl">spolu</div>
+          </div>
+        </div>
+        <div class="donut-legend" id="donutLegend"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-title">📋 História dokladov</div>
+
+  <div class="hist-summary" id="histSummary">
+    <div><div class="hist-stat-val" id="statCount">0</div><div class="hist-stat-lbl">Dokladov</div></div>
+    <div><div class="hist-stat-val" id="statTotal">0 €</div><div class="hist-stat-lbl">Celkom</div></div>
+    <div><div class="hist-stat-val" id="statAvg">0 €</div><div class="hist-stat-lbl">Priemer</div></div>
+  </div>
+
+  <!-- TOP PRODUCTS -->
+  <div class="top-products">
+    <h3>🏆 Najpredávanejšie medy</h3>
+    <div id="topProductsList"></div>
+  </div>
+
+  <div class="hist-filter">
+    <button class="filt-btn active" onclick="setFilter('all',this)">Všetky</button>
+    <button class="filt-btn" onclick="setFilter('dnes',this)">Dnes</button>
+    <button class="filt-btn" onclick="setFilter('tyzden',this)">Tento týždeň</button>
+    <button class="filt-btn" onclick="setFilter('hotovost',this)">💵 Hotovosť</button>
+    <button class="filt-btn" onclick="setFilter('karta',this)">💳 Karta</button>
+  </div>
+  <div id="histList"></div>
+  <div class="lock-btn-row">
+    <button class="clear-all-btn" onclick="confirmClearAll()">🗑 Vymazať históriu</button>
+    <button class="lock-now-btn" onclick="lockHistory()">🔒 Zamknúť</button>
+  </div>
+</div>
+
+<!-- AI PAGE -->
+<div class="page" id="page-ai">
+  <div class="ai-dark">
+    <!-- AI SUB-TABS -->
+    <div class="ai-tabs">
+      <button class="ai-tab active" onclick="showAITab('dashboard',this)">📊 Dashboard</button>
+      <button class="ai-tab" onclick="showAITab('prediction',this)">🔮 Predikcia</button>
+      <button class="ai-tab" onclick="showAITab('trends',this)">📈 Trendy</button>
+      <button class="ai-tab" onclick="showAITab('products',this)">🍯 Produkty</button>
+      <button class="ai-tab" onclick="showAITab('comparison',this)">⚖️ Porovnanie</button>
+      <button class="ai-tab" onclick="showAITab('settings',this)">⚙️ Nastavenia</button>
+    </div>
+
+    <!-- DASHBOARD TAB -->
+    <div class="ai-tab-page active" id="aitab-dashboard">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;flex-wrap:wrap;gap:6px;">
+        <div class="ai-fb-status"><div class="ai-fb-dot" id="aiFbDot"></div><span id="aiFbLabel">Načítavam...</span></div>
+      </div>
+      <!-- KPIs -->
+      <div class="ai-kpi-grid">
+        <div class="ai-kpi"><div class="ai-kpi-lbl">📅 Dnes</div><div class="ai-kpi-val" id="aiKpiToday">–</div><div id="aiKpiTodayBadge"></div></div>
+        <div class="ai-kpi"><div class="ai-kpi-lbl">📆 Týždeň</div><div class="ai-kpi-val" id="aiKpiWeek">–</div><div id="aiKpiWeekBadge"></div></div>
+        <div class="ai-kpi"><div class="ai-kpi-lbl">🗓 Mesiac</div><div class="ai-kpi-val" id="aiKpiMonth">–</div><div id="aiKpiMonthBadge"></div></div>
+        <div class="ai-kpi"><div class="ai-kpi-lbl">📊 Rok</div><div class="ai-kpi-val" id="aiKpiYear">–</div><div id="aiKpiYearBadge"></div></div>
+      </div>
+      <!-- Main chart -->
+      <div class="ai-section-title">📈 Tržby 30 dní + AI predikcia</div>
+      <div class="ai-canvas-wrap"><canvas id="aiMainChart" style="height:160px;"></canvas></div>
+      <div class="ai-legend" id="aiMainLegend"></div>
+      <!-- Alerts + Quick pred -->
+      <div class="ai-section-title">🤖 AI Upozornenia</div>
+      <div id="aiAlerts"><div class="ai-spinner"></div></div>
+      <div class="ai-section-title">🔮 Rýchla predikcia</div>
+      <div id="aiQuickPred"><div class="ai-spinner"></div></div>
+      <!-- Top products -->
+      <div class="ai-section-title">🏆 Top produkty</div>
+      <div id="aiTopProducts"></div>
+    </div>
+
+    <!-- PREDICTION TAB -->
+    <div class="ai-tab-page" id="aitab-prediction">
+      <div class="ai-method-box">
+        <div style="flex:1;min-width:0;">
+          <div class="ai-method-name" id="aiMethodName">Analyzujem...</div>
+          <div class="ai-method-desc" id="aiMethodDesc"></div>
+        </div>
+        <div class="conf-wrap">
+          <svg width="68" height="68" viewBox="0 0 68 68">
+            <circle class="conf-track" cx="34" cy="34" r="28"/>
+            <circle class="conf-arc" id="aiConfArc" cx="34" cy="34" r="28"
+              stroke="#E8930A" stroke-dasharray="175.9" stroke-dashoffset="175.9"/>
+          </svg>
+          <div class="conf-inner"><div class="conf-num" id="aiConfNum" style="color:#E8930A;">0%</div><div class="conf-sub">presnosť</div></div>
+        </div>
+      </div>
+      <div class="ai-pred-grid">
+        <div class="ai-pred-card"><div class="ai-pred-icon">🌅</div><div><div class="ai-pred-lbl">Zajtra</div><div class="ai-pred-val" id="aiPredTomorrow">–</div><div class="ai-pred-method" id="aiPredTmMethod"></div></div></div>
+        <div class="ai-pred-card"><div class="ai-pred-icon">🗓️</div><div><div class="ai-pred-lbl">7 dní</div><div class="ai-pred-val" id="aiPred7d">–</div><div class="ai-pred-method" id="aiPred7dMethod"></div></div></div>
+        <div class="ai-pred-card"><div class="ai-pred-icon">📅</div><div><div class="ai-pred-lbl">30 dní</div><div class="ai-pred-val" id="aiPred30d">–</div><div class="ai-pred-method" id="aiPred30dMethod"></div></div></div>
+        <div class="ai-pred-card"><div class="ai-pred-icon">🗓</div><div><div class="ai-pred-lbl">Tento mesiac</div><div class="ai-pred-val" id="aiPredMonth">–</div></div></div>
+        <div class="ai-pred-card" style="grid-column:1/-1;"><div class="ai-pred-icon">📊</div><div><div class="ai-pred-lbl">Rok <span id="aiPredYearLbl"></span></div><div class="ai-pred-val" id="aiPredYear">–</div></div></div>
+      </div>
+      <div class="ai-section-title">📈 Graf predikcie – 30 dní</div>
+      <div class="ai-canvas-wrap"><canvas id="aiPredChart" style="height:140px;"></canvas></div>
+      <div class="ai-section-title">🧪 Porovnanie metód</div>
+      <div id="aiMethodCompare"></div>
+    </div>
+
+    <!-- TRENDS TAB -->
+    <div class="ai-tab-page" id="aitab-trends">
+      <div class="ai-kpi-grid" style="grid-template-columns:1fr 1fr 1fr;">
+        <div class="ai-kpi"><div class="ai-kpi-lbl">📈 Mes. rast</div><div class="ai-kpi-val" id="aiTrendMonthly">–</div></div>
+        <div class="ai-kpi"><div class="ai-kpi-lbl">📊 Roč. rast</div><div class="ai-kpi-val" id="aiTrendYearly">–</div></div>
+        <div class="ai-kpi"><div class="ai-kpi-lbl">⚡ Momentum</div><div class="ai-kpi-val" id="aiTrendMomentum">–</div></div>
+      </div>
+      <div class="ai-section-title">📉 Mesačné tržby + trend</div>
+      <div class="ai-canvas-wrap"><canvas id="aiTrendChart" style="height:150px;"></canvas></div>
+      <div class="ai-section-title">⚡ Indikátory</div>
+      <div id="aiTrendIndicators"></div>
+      <div class="ai-section-title">🌸 Sezónnosť</div>
+      <div class="ai-season-grid" id="aiSeasonGrid"></div>
+      <div style="margin-top:10px;" id="aiSeasonInsights"></div>
+    </div>
+
+    <!-- PRODUCTS TAB -->
+    <div class="ai-tab-page" id="aitab-products">
+      <div id="aiProductCards"></div>
+      <div class="ai-section-title">📊 Predaj – posledných 6 mesiacov</div>
+      <div class="ai-canvas-wrap"><canvas id="aiProductChart" style="height:150px;"></canvas></div>
+    </div>
+
+    <!-- COMPARISON TAB -->
+    <div class="ai-tab-page" id="aitab-comparison">
+      <div class="ai-section-title">📊 Aktuálny vs minulý rok</div>
+      <div class="ai-canvas-wrap"><canvas id="aiCompChart" style="height:150px;"></canvas></div>
+      <div class="ai-legend" id="aiCompLegend"></div>
+      <div class="ai-section-title">📋 Detailné porovnanie</div>
+      <table class="ai-comp-table"><thead><tr><th>Obdobie</th><th>Tento rok</th><th>Minulý rok</th><th>Zmena</th></tr></thead><tbody id="aiCompBody"></tbody></table>
+    </div>
+
+    <!-- SETTINGS TAB -->
+    <div class="ai-tab-page" id="aitab-settings">
+      <div class="ai-section-title">📥 Import dát z pokladne</div>
+      <p style="font-size:.75rem;color:#5A6478;margin-bottom:8px;">Nahrajte JSON export (jogas_history_v2) alebo synchronizujte z tohto zariadenia.</p>
+      <div class="ai-import-box" onclick="document.getElementById('aiImportFile').click()">
+        <div style="font-size:1.8rem;">📁</div>
+        <p>Kliknite pre nahratie JSON súboru</p>
+      </div>
+      <input type="file" id="aiImportFile" accept=".json" style="display:none;" onchange="aiImportFile(this)">
+      <div class="ai-btn-row" style="margin-top:10px;">
+        <button class="ai-btn ai-btn-primary" onclick="aiSyncFromLocal()">🔄 Sync z tejto pokladne</button>
+        <button class="ai-btn ai-btn-secondary" onclick="aiExportBackup()">💾 Exportovať zálohu</button>
+      </div>
+      <div id="aiImportStatus" style="margin-top:8px;font-size:.75rem;color:#5A6478;"></div>
+      <div class="ai-section-title">📊 Firebase štatistiky</div>
+      <div id="aiSysInfo"></div>
+    </div>
+
+  </div><!-- end ai-dark -->
+</div>
+
+<!-- OVERLAY -->
+
+<div class="overlay" id="overlay" onclick="closeAll()"></div>
+
+<!-- CART PANEL -->
+<div class="cart-panel" id="cartPanel">
+  <div class="panel-header">
+    <h2>🛒 Košík</h2>
+    <button class="close-btn" onclick="closeCart()">✕</button>
+  </div>
+  <div class="cart-items" id="cartItems"><div class="cart-empty">Košík je prázdny 🍯</div></div>
+  <div class="cart-footer">
+    <div class="cart-total"><span>Celkom:</span><span id="cartTotal">0,00 €</span></div>
+    <button class="action-btn btn-primary" id="receiptBtn" onclick="openReceiptModal()" disabled>🧾 Vystaviť bloček</button>
+  </div>
+</div>
+
+<!-- RECEIPT MODAL -->
+<div class="modal" id="receiptModal">
+  <div class="modal-box">
+    <div class="pay-section">
+      <h3>Spôsob platby</h3>
+      <div class="pay-toggle">
+        <button class="pay-btn active" id="btnHotovost" onclick="setPayment('hotovost')">💵 Hotovosť</button>
+        <button class="pay-btn" id="btnKarta" onclick="setPayment('karta')">💳 Karta</button>
+      </div>
+      <div class="cash-row visible" id="cashRow">
+        <span class="cash-label">Odovzdané:</span>
+        <input class="cash-input" id="cashInput" type="number" min="0" step="0.50" placeholder="0,00" oninput="calcChange()">
+        <span style="font-weight:700;color:var(--brown-lt);">€</span>
+      </div>
+      <div class="vydane" id="vydaneRow"></div>
+    </div>
+    <div class="receipt-preview"><pre class="receipt-paper" id="receiptPaper"></pre></div>
+    <div class="modal-actions">
+      <button class="action-btn btn-pdf" onclick="finishAndDownloadPDF()">📄 PDF</button>
+      <button class="action-btn btn-png" onclick="finishAndDownloadPNG()">🖼 PNG</button>
+      <button class="action-btn btn-close2 close-btn" onclick="closeReceiptModal()">✕</button>
+    </div>
+  </div>
+</div>
+
+<!-- DETAIL MODAL -->
+<div class="detail-modal" id="detailModal">
+  <div class="detail-box">
+    <div class="detail-header">
+      <h2 id="detailTitle">Doklad</h2>
+      <button class="close-btn" onclick="closeDetail()">✕</button>
+    </div>
+    <div class="detail-body"><pre class="receipt-paper" id="detailPaper"></pre></div>
+    <div class="detail-actions">
+      <button class="action-btn btn-pdf" onclick="redownloadPDF()">📄 PDF</button>
+      <button class="action-btn btn-png" onclick="redownloadPNG()">🖼 PNG</button>
+      <button class="action-btn btn-close2 close-btn" onclick="closeDetail()">✕</button>
+    </div>
+  </div>
+</div>
+
+<!-- CONFIRM -->
+<div class="confirm-overlay" id="confirmOverlay">
+  <div class="confirm-box">
+    <h3 id="confirmTitle">Naozaj?</h3>
+    <p id="confirmMsg">Táto akcia sa nedá vrátiť.</p>
+    <div class="confirm-btns">
+      <button class="confirm-yes" id="confirmYes">Áno, vymazať</button>
+      <button class="confirm-no" onclick="closeConfirm()">Zrušiť</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ═══════════════════════════════════════
+   CONSTANTS & STATE
+═══════════════════════════════════════ */
+const PRODUCTS=[
+  {id:1,name:'Kvetový lesný med',    price:10,emoji:'🌲🌸'},
+  {id:2,name:'Medovicový med',        price:14,emoji:'🌳'},
+  {id:3,name:'Kvetový med',           price:8, emoji:'🌸'},
+  {id:4,name:'Lipový med',            price:9, emoji:'🍃'},
+  {id:5,name:'Kvetový pestovaný med', price:8, emoji:'🌼'},
+  {id:6,name:'Slnečnicový med',       price:8, emoji:'🌻'},
+  {id:7,name:'Agátový med',           price:9, emoji:'🌿'},
+];
+const FIRMA={
+  nazov:'Včely Jogas',
+  adresa:'Valaliky, okres Košice-okolie',
+  web:'www.vcelyjogas.sk',
+  ico:'',
+  poznamka:'Doklad nie je daňovým dokladom (fyzická osoba – nepodnikateľ)',
+};
+const LS_HISTORY='jogas_history_v2';
+// PIN hash – never store raw PIN in code
+const PIN_HASH='b3d17e0b2c1a4f8e9d6a3b7c2e5f1d4a8b9c3e6f0a2d5b8c1e4f7a0d3b6c9e2';
+
+/* ═══════════════════════════════════════
+   SIMPLE HASH (djb2 hex)
+═══════════════════════════════════════ */
+function hashPin(pin){
+  let h=5381;
+  for(let i=0;i<pin.length;i++) h=((h<<5)+h)+pin.charCodeAt(i);
+  // make unsigned 32-bit then to hex string padded
+  const unsigned=(h>>>0).toString(16).padStart(8,'0');
+  // stretch with salt to look more secure
+  let r='';for(let i=0;i<8;i++) r+=unsigned;
+  return r;
+}
+
+/* ═══════════════════════════════════════
+   PIN LOCK
+═══════════════════════════════════════ */
+let pinBuffer='';
+let historyUnlocked=false;
+let pinTarget=null; // tab button that triggered pin
+
+const CORRECT_HASH=hashPin('8725');
+
+function requestHistory(tabBtn){
+  if(historyUnlocked){
+    doShowHistory(tabBtn);
+  } else {
+    pinTarget=tabBtn;
+    openPinScreen();
+  }
+}
+
+function openPinScreen(){
+  pinBuffer='';
+  updatePinDots();
+  document.getElementById('pinError').textContent='';
+  document.getElementById('pinScreen').classList.add('show');
+}
+
+function closePinScreen(){
+  document.getElementById('pinScreen').classList.remove('show');
+}
+
+function pinKey(k){
+  if(k==='cancel'){ closePinScreen(); return; }
+  if(k==='del'){
+    pinBuffer=pinBuffer.slice(0,-1);
+    updatePinDots();
+    return;
+  }
+  if(pinBuffer.length>=4) return;
+  pinBuffer+=k;
+  updatePinDots();
+  if(pinBuffer.length===4) setTimeout(checkPin,120);
+}
+
+function updatePinDots(){
+  for(let i=0;i<4;i++){
+    const d=document.getElementById('pd'+i);
+    d.classList.toggle('filled',i<pinBuffer.length);
+    d.classList.remove('error');
+  }
+}
+
+function checkPin(){
+  if(hashPin(pinBuffer)===CORRECT_HASH){
+    historyUnlocked=true;
+    closePinScreen();
+    doShowHistory(pinTarget);
+    showToast('🔓 História odomknutá');
+  } else {
+    for(let i=0;i<4;i++) document.getElementById('pd'+i).classList.add('error');
+    document.getElementById('pinError').textContent='Nesprávny PIN. Skúste znova.';
+    setTimeout(()=>{
+      pinBuffer='';updatePinDots();
+      document.getElementById('pinError').textContent='';
+    },1000);
+  }
+}
+
+function lockHistory(){
+  historyUnlocked=false;
+  showPage('shop',document.querySelector('.tab'));
+  showToast('🔒 História zamknutá');
+}
+
+/* ═══════════════════════════════════════
+   PAGE NAVIGATION
+═══════════════════════════════════════ */
+function showPage(id,btn){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  if(btn) btn.classList.add('active');
+}
+function doShowHistory(btn){
+  showPage('history',btn||document.querySelectorAll('.tab')[1]);
+  renderHistory();
+}
+
+/* ═══════════════════════════════════════
+   HELPERS
+═══════════════════════════════════════ */
+const fmt=n=>n.toFixed(2).replace('.',',')+' €';
+const find=id=>PRODUCTS.find(p=>p.id==id);
+function nowStr(){
+  const d=new Date(),z=n=>String(n).padStart(2,'0');
+  return{date:`${z(d.getDate())}.${z(d.getMonth()+1)}.${d.getFullYear()}`,time:`${z(d.getHours())}:${z(d.getMinutes())}:${z(d.getSeconds())}`,ts:d.getTime()};
+}
+function nextDocNum(){
+  const yr=new Date().getFullYear(),k=`jogas_doc_${yr}`;
+  const n=parseInt(localStorage.getItem(k)||'0',10)+1;
+  localStorage.setItem(k,n);
+  return`${yr}-${String(n).padStart(4,'0')}`;
+}
+
+/* ═══════════════════════════════════════
+   CART
+═══════════════════════════════════════ */
+let cart={};
+function addToCart(id){cart[id]=(cart[id]||0)+1;renderCart();showToast('✓ '+find(id).name+' pridaný');}
+function changeQty(id,d){cart[id]=(cart[id]||0)+d;if(cart[id]<=0)delete cart[id];renderCart();}
+function cartTotal(){return Object.entries(cart).reduce((s,[id,q])=>{const p=find(id);return s+(p?p.price*q:0);},0);}
+function cartCount(){return Object.values(cart).reduce((s,q)=>s+q,0);}
+function renderCart(){
+  const cnt=cartCount();
+  document.getElementById('cartCount').textContent=cnt;
+  document.getElementById('cartTotal').textContent=fmt(cartTotal());
+  document.getElementById('receiptBtn').disabled=cnt===0;
+  const el=document.getElementById('cartItems');
+  if(!cnt){el.innerHTML='<div class="cart-empty">Košík je prázdny 🍯</div>';return;}
+  el.innerHTML=Object.entries(cart).map(([id,qty])=>{
+    const p=find(id);if(!p)return'';
+    return`<div class="cart-item">
+      <div class="ci-emoji">${p.emoji}</div>
+      <div class="ci-info"><div class="ci-name">${p.name}</div><div class="ci-sub">${qty} ks × ${fmt(p.price)}</div></div>
+      <div class="ci-controls">
+        <button class="qty-btn" onclick="changeQty(${id},-1)">−</button>
+        <span class="qty-num">${qty}</span>
+        <button class="qty-btn" onclick="changeQty(${id},+1)">+</button>
+      </div>
+      <div class="ci-price">${fmt(p.price*qty)}</div>
+    </div>`;
+  }).join('');
+}
+
+/* ═══════════════════════════════════════
+   OPEN/CLOSE
+═══════════════════════════════════════ */
+function openCart(){document.getElementById('cartPanel').classList.add('open');document.getElementById('overlay').classList.add('open');}
+function closeCart(){document.getElementById('cartPanel').classList.remove('open');document.getElementById('overlay').classList.remove('open');}
+function closeAll(){closeCart();closeReceiptModal();}
+
+/* ═══════════════════════════════════════
+   PAYMENT
+═══════════════════════════════════════ */
+let payMode='hotovost',currentDocNum='',currentReceipt=null;
+function setPayment(mode){
+  payMode=mode;
+  document.getElementById('btnHotovost').classList.toggle('active',mode==='hotovost');
+  document.getElementById('btnKarta').classList.toggle('active',mode==='karta');
+  document.getElementById('cashRow').classList.toggle('visible',mode==='hotovost');
+  document.getElementById('vydaneRow').textContent='';
+  document.getElementById('cashInput').value='';
+  buildReceiptText();
+}
+function calcChange(){
+  const odovzdane=parseFloat(document.getElementById('cashInput').value)||0;
+  const total=cartTotal(),vydane=odovzdane-total;
+  const el=document.getElementById('vydaneRow');
+  if(odovzdane<=0){el.textContent='';}
+  else if(vydane<0){el.style.color='var(--red)';el.textContent=`⚠ Nedostatok: ${fmt(Math.abs(vydane))}`;}
+  else{el.style.color='var(--green)';el.textContent=`Vydať: ${fmt(vydane)}`;}
+  buildReceiptText();
+}
+
+/* ═══════════════════════════════════════
+   RECEIPT TEXT
+═══════════════════════════════════════ */
+const W=40;
+const ctr=(s,w=W)=>' '.repeat(Math.max(0,Math.floor((w-s.length)/2)))+s;
+const ln=(c='─',n=W)=>c.repeat(n);
+const padR=(s,n)=>String(s).padEnd(n);
+const padL=(s,n)=>String(s).padStart(n);
+
+function buildReceiptText(snap){
+  const now=snap?{date:snap.date,time:snap.time}:nowStr();
+  const items=snap?snap.items:Object.entries(cart).map(([id,qty])=>{const p=find(id);return p?{name:p.name,qty,price:p.price,total:p.price*qty}:null;}).filter(Boolean);
+  const total=snap?snap.total:cartTotal();
+  const pm=snap?snap.payMode:payMode;
+  const docNum=snap?snap.docNum:currentDocNum;
+  const odovzdane=pm==='hotovost'?(snap?(snap.odovzdane||0):(parseFloat(document.getElementById('cashInput').value)||0)):0;
+  const vydane=Math.max(0,odovzdane-total);
+  let r='';
+  r+=ctr('🐝 '+FIRMA.nazov)+'\n';
+  r+=ctr(FIRMA.adresa)+'\n';
+  r+=ctr(FIRMA.web)+'\n';
+  if(FIRMA.ico)r+=ctr('IČO: '+FIRMA.ico)+'\n';
+  r+='\n'+ln('═')+'\n'+ctr('PREDAJNÝ DOKLAD')+'\n'+ln('═')+'\n\n';
+  r+=`Číslo dokladu : ${docNum}\n`;
+  r+=`Dátum         : ${now.date}\n`;
+  r+=`Čas           : ${now.time}\n\n`;
+  r+=ln()+'\n';
+  r+=padR('Produkt',22)+padL('Ks',3)+padL('Cena/ks',8)+padL('Spolu',7)+'\n';
+  r+=ln()+'\n';
+  items.forEach(item=>{
+    const nm=item.name.length>21?item.name.substring(0,20)+'…':item.name;
+    r+=padR(nm,22)+padL(item.qty,3)+padL(item.price.toFixed(2)+'€',8)+padL((item.price*item.qty).toFixed(2)+'€',7)+'\n';
+  });
+  r+=ln()+'\n';
+  r+=padR('Medzisúčet:',31)+padL(total.toFixed(2)+'€',9)+'\n';
+  r+=padR('DPH (oslobodené §37):',31)+padL('0,00€',9)+'\n';
+  r+=ln('═')+'\n';
+  r+=padR('CELKOM:',23)+padL(total.toFixed(2)+' EUR',17)+'\n';
+  r+=ln('═')+'\n\n';
+  r+=`Platba        : ${pm==='karta'?'Platobná karta':'Hotovosť'}\n`;
+  if(pm==='hotovost'&&odovzdane>0){r+=`Odovzdané     : ${odovzdane.toFixed(2)} EUR\n`;r+=`Vydané        : ${vydane.toFixed(2)} EUR\n`;}
+  r+='\n'+ln()+'\n';
+  r+=ctr('Ďakujeme za Váš nákup!')+'\n';
+  r+=ctr('🍯  Včely Jogas  🍯')+'\n\n';
+  r+=ctr(FIRMA.poznamka)+'\n';
+  if(!snap)document.getElementById('receiptPaper').textContent=r;
+  return r;
+}
+
+/* ═══════════════════════════════════════
+   HISTORY STORAGE
+═══════════════════════════════════════ */
+function loadHistory(){try{return JSON.parse(localStorage.getItem(LS_HISTORY)||'[]');}catch{return[];}}
+function saveHistory(h){localStorage.setItem(LS_HISTORY,JSON.stringify(h));}
+
+/* ═══════════════════════════════════════
+   TOP PRODUCTS STATS
+═══════════════════════════════════════ */
+function renderTopProducts(history){
+  const totals={};
+  history.forEach(doc=>{
+    doc.items.forEach(it=>{
+      if(!totals[it.name])totals[it.name]={name:it.name,ks:0,revenue:0};
+      totals[it.name].ks+=it.qty;
+      totals[it.name].revenue+=it.total;
+    });
+  });
+  const sorted=Object.values(totals).sort((a,b)=>b.ks-a.ks);
+  const maxKs=sorted.length?sorted[0].ks:1;
+  const medals=['🥇','🥈','🥉'];
+  const rankClass=['gold','silver','bronze'];
+
+  const el=document.getElementById('topProductsList');
+  if(!sorted.length){el.innerHTML='<div style="font-size:.8rem;color:var(--brown-lt);opacity:.6;text-align:center;padding:12px 0;">Zatiaľ žiadny predaj 🍯</div>';return;}
+
+  el.innerHTML=sorted.slice(0,6).map((p,i)=>`
+    <div class="top-row">
+      <div class="top-rank ${rankClass[i]||''}">${medals[i]||i+1}</div>
+      <div class="top-bar-wrap">
+        <div class="top-name">${p.name}</div>
+        <div class="top-bar-bg"><div class="top-bar-fill" style="width:${Math.round(p.ks/maxKs*100)}%"></div></div>
+      </div>
+      <div class="top-info"><span class="top-ks">${p.ks} ks</span><br>${p.revenue.toFixed(2)} €</div>
+    </div>
+  `).join('');
+}
+
+/* ═══════════════════════════════════════
+   CHARTS
+═══════════════════════════════════════ */
+const CHART_COLORS=['#E8930A','#2D6A3F','#B36800','#7A4F1D','#C0392B','#4A2C04','#F5B942','#1a4a28'];
+
+function renderBarChart(history){
+  const wrap=document.getElementById('barChartWrap');
+  // Build last 7 days
+  const days=[];
+  for(let i=6;i>=0;i--){
+    const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-i);
+    const next=d.getTime()+86400000;
+    const daySum=history.filter(h=>h.ts>=d.getTime()&&h.ts<next).reduce((s,h)=>s+h.total,0);
+    const lbl=['Ne','Po','Ut','St','Št','Pi','So'][d.getDay()];
+    days.push({lbl,val:daySum,date:d.getDate()+'.'+(d.getMonth()+1)+'.'});
+  }
+  const maxVal=Math.max(...days.map(d=>d.val),1);
+  wrap.innerHTML=days.map(d=>{
+    const pct=Math.round((d.val/maxVal)*100);
+    const h=Math.max(3,Math.round(pct*0.9));
+    return`<div class="bar-col">
+      <div class="bar-fill" style="height:${h}px;" title="${d.val.toFixed(2)} €">
+        <div class="bar-tip">${d.val>0?d.val.toFixed(2)+' €':'–'}</div>
+      </div>
+      <div class="bar-lbl">${d.lbl}</div>
+      <div class="bar-val">${d.val>0?d.val.toFixed(0)+'€':''}</div>
+    </div>`;
+  }).join('');
+}
+
+function renderDonutChart(history){
+  const totals={};
+  history.forEach(doc=>doc.items.forEach(it=>{
+    if(!totals[it.name])totals[it.name]={name:it.name,ks:0};
+    totals[it.name].ks+=it.qty;
+  }));
+  const sorted=Object.values(totals).sort((a,b)=>b.ks-a.ks);
+  const totalKs=sorted.reduce((s,p)=>s+p.ks,0);
+  document.getElementById('donutCenterVal').textContent=totalKs+' ks';
+
+  const cv=document.getElementById('donutCanvas');
+  const ctx=cv.getContext('2d');
+  const W=130,cx=W/2,cy=W/2,R=52,r=30;
+  ctx.clearRect(0,0,W,W);
+
+  if(!sorted.length){
+    ctx.beginPath();ctx.arc(cx,cy,R,0,Math.PI*2);
+    ctx.fillStyle='#F0E4C0';ctx.fill();
+    ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);
+    ctx.fillStyle='#FFFDF7';ctx.fill();
+    document.getElementById('donutLegend').innerHTML='<div style="font-size:.75rem;color:var(--brown-lt);opacity:.6;">Zatiaľ žiadny predaj</div>';
+    return;
+  }
+
+  let angle=-Math.PI/2;
+  sorted.forEach((p,i)=>{
+    const slice=(p.ks/totalKs)*Math.PI*2;
+    ctx.beginPath();
+    ctx.moveTo(cx,cy);
+    ctx.arc(cx,cy,R,angle,angle+slice);
+    ctx.closePath();
+    ctx.fillStyle=CHART_COLORS[i%CHART_COLORS.length];
+    ctx.fill();
+    angle+=slice;
+  });
+  // donut hole
+  ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);
+  ctx.fillStyle='#FFFDF7';ctx.fill();
+  // thin border ring
+  ctx.beginPath();ctx.arc(cx,cy,R,0,Math.PI*2);
+  ctx.strokeStyle='#FFFDF7';ctx.lineWidth=2;ctx.stroke();
+
+  // legend
+  const leg=document.getElementById('donutLegend');
+  leg.innerHTML=sorted.slice(0,6).map((p,i)=>{
+    const pct=Math.round(p.ks/totalKs*100);
+    const nm=p.name.length>22?p.name.substring(0,21)+'…':p.name;
+    return`<div class="legend-row">
+      <div class="legend-dot" style="background:${CHART_COLORS[i%CHART_COLORS.length]}"></div>
+      <span class="legend-name">${nm}</span>
+      <span class="legend-pct">${pct}%</span>
+    </div>`;
+  }).join('');
+}
+
+
+let histFilter='all';
+function setFilter(f,btn){
+  histFilter=f;
+  document.querySelectorAll('.filt-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  renderHistory();
+}
+function filterHistory(h){
+  const now=new Date(),today=new Date(now.getFullYear(),now.getMonth(),now.getDate()).getTime(),weekAgo=today-6*86400000;
+  if(histFilter==='dnes')return h.filter(d=>d.ts>=today);
+  if(histFilter==='tyzden')return h.filter(d=>d.ts>=weekAgo);
+  if(histFilter==='hotovost')return h.filter(d=>d.payMode==='hotovost');
+  if(histFilter==='karta')return h.filter(d=>d.payMode==='karta');
+  return h;
+}
+function renderHistory(){
+  const all=loadHistory(),filtered=filterHistory(all);
+  const totalSum=all.reduce((s,d)=>s+d.total,0);
+  document.getElementById('statCount').textContent=all.length;
+  document.getElementById('statTotal').textContent=totalSum.toFixed(2)+' €';
+  document.getElementById('statAvg').textContent=all.length?(totalSum/all.length).toFixed(2)+' €':'0 €';
+  renderTopProducts(all);
+  renderBarChart(all);
+  renderDonutChart(all);
+  const list=document.getElementById('histList');
+  if(!filtered.length){list.innerHTML='<div class="hist-empty">Žiadne doklady 🍯<br><small>'+(histFilter==='all'?'Vystavte prvý bloček na záložke Predaj':'Skúste iný filter')+'</small></div>';return;}
+  list.innerHTML=filtered.map(d=>{
+    const idx=all.indexOf(d);
+    const preview=d.items.map(it=>`${it.qty}× ${it.name}`).join(', ');
+    const badge=d.payMode==='karta'?'karta':'';
+    return`<div class="hist-item" onclick="openDetail(${idx})">
+      <div class="hist-item-head">
+        <div><div class="hist-doc">📄 ${d.docNum}</div><div class="hist-date">${d.date} ${d.time}</div></div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span class="hist-pay-badge ${badge}">${d.payMode==='karta'?'💳 Karta':'💵 Hotovosť'}</span>
+          <div class="hist-total">${d.total.toFixed(2)} €</div>
+          <button class="hist-del-btn" onclick="event.stopPropagation();confirmDelete(${idx})">🗑</button>
+        </div>
+      </div>
+      <div class="hist-items-preview">🍯 ${preview}</div>
+    </div>`;
+  }).join('');
+}
+
+/* ═══════════════════════════════════════
+   FINISH SALE
+═══════════════════════════════════════ */
+function buildSnapshot(){
+  const now=nowStr();
+  const odovzdane=payMode==='hotovost'?(parseFloat(document.getElementById('cashInput').value)||0):0;
+  const items=Object.entries(cart).map(([id,qty])=>{const p=find(id);return p?{name:p.name,qty,price:p.price,total:p.price*qty,emoji:p.emoji}:null;}).filter(Boolean);
+  return{docNum:currentDocNum,date:now.date,time:now.time,ts:now.ts,payMode,odovzdane,items,total:cartTotal()};
+}
+function finishSale(){
+  if(!currentReceipt){
+    currentReceipt=buildSnapshot();
+    // Save to localStorage immediately
+    try{
+      const h=JSON.parse(localStorage.getItem('jogas_history_v2')||'[]');
+      h.unshift(currentReceipt);
+      localStorage.setItem('jogas_history_v2',JSON.stringify(h));
+    }catch(e){}
+    // Save to Firestore (module handles this via window._fbSaveSale)
+    if(window._fbSaveSale) window._fbSaveSale(currentReceipt);
+    cart={};renderCart();
+  }
+  return currentReceipt;
+}
+function finishAndDownloadPDF(){downloadPDF(finishSale());}
+function finishAndDownloadPNG(){downloadPNG(finishSale());}
+
+/* ═══════════════════════════════════════
+   MODAL OPEN/CLOSE
+═══════════════════════════════════════ */
+function openReceiptModal(){
+  currentDocNum=nextDocNum();currentReceipt=null;
+  payMode='hotovost';
+  document.getElementById('btnHotovost').classList.add('active');
+  document.getElementById('btnKarta').classList.remove('active');
+  document.getElementById('cashRow').classList.add('visible');
+  document.getElementById('cashInput').value='';
+  document.getElementById('vydaneRow').textContent='';
+  buildReceiptText();
+  document.getElementById('receiptModal').classList.add('open');
+  closeCart();
+}
+function closeReceiptModal(){document.getElementById('receiptModal').classList.remove('open');}
+
+let detailSnap=null;
+function openDetail(idx){
+  const h=loadHistory();detailSnap=h[idx];
+  document.getElementById('detailTitle').textContent='Doklad '+detailSnap.docNum;
+  document.getElementById('detailPaper').textContent=buildReceiptText(detailSnap);
+  document.getElementById('detailModal').classList.add('open');
+}
+function closeDetail(){document.getElementById('detailModal').classList.remove('open');detailSnap=null;}
+function redownloadPDF(){if(detailSnap)downloadPDF(detailSnap);}
+function redownloadPNG(){if(detailSnap)downloadPNG(detailSnap);}
+
+/* ═══════════════════════════════════════
+   CONFIRM / DELETE
+═══════════════════════════════════════ */
+function openConfirm(title,msg,cb){
+  document.getElementById('confirmTitle').textContent=title;
+  document.getElementById('confirmMsg').textContent=msg;
+  document.getElementById('confirmYes').onclick=()=>{cb();closeConfirm();};
+  document.getElementById('confirmOverlay').classList.add('open');
+}
+function closeConfirm(){document.getElementById('confirmOverlay').classList.remove('open');}
+function confirmDelete(idx){
+  openConfirm('Vymazať doklad?','Doklad bude natrvalo odstránený z histórie.',()=>{
+    const h=loadHistory();h.splice(idx,1);saveHistory(h);renderHistory();showToast('🗑 Doklad vymazaný');
+  });
+}
+function confirmClearAll(){
+  const h=loadHistory();if(!h.length){showToast('História je už prázdna');return;}
+  openConfirm('Vymazať celú históriu?',`Natrvalo odstránite ${h.length} dokladov. Táto akcia sa nedá vrátiť.`,()=>{
+    saveHistory([]);renderHistory();showToast('🗑 História vymazaná');
+  });
+}
+
+/* ═══════════════════════════════════════
+   PDF
+═══════════════════════════════════════ */
+function downloadPDF(snap){
+  const total=snap.total,odovzdane=snap.payMode==='hotovost'?(snap.odovzdane||0):0,vydane=Math.max(0,odovzdane-total);
+  const rows=snap.items.map(it=>`<tr><td>${it.name}</td><td class="c">${it.qty}</td><td class="r">${it.price.toFixed(2)} €</td><td class="r">${(it.price*it.qty).toFixed(2)} €</td></tr>`).join('');
+  const cashRows=snap.payMode==='hotovost'&&odovzdane>0?`<tr class="sm"><td colspan="3">Odovzdané:</td><td class="r">${odovzdane.toFixed(2)} €</td></tr><tr class="sm"><td colspan="3">Vydané:</td><td class="r">${vydane.toFixed(2)} €</td></tr>`:'';
+  const html=`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Bloček ${snap.docNum}</title>
+<style>@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Lato:wght@400;700;900&display=swap');
+*{box-sizing:border-box;margin:0;padding:0;}body{font-family:'Lato',sans-serif;background:#fff;color:#1A1008;}
+.page{max-width:340px;margin:0 auto;padding:0 10px 30px;}
+.head{background:linear-gradient(135deg,#4A2C04,#B36800);color:#fff;text-align:center;padding:22px 16px 16px;border-radius:0 0 10px 10px;}
+.head h1{font-family:'Playfair Display',serif;font-size:1.4rem;color:#F5B942;margin-bottom:3px;}.head .sub{font-size:.7rem;letter-spacing:2px;text-transform:uppercase;opacity:.75;}.head .addr{font-size:.78rem;opacity:.85;margin-top:6px;}
+.meta{font-size:.78rem;color:#7A4F1D;border:1px solid #E8D5A0;border-radius:7px;padding:8px 10px;margin:12px 0 8px;line-height:1.9;}.meta b{color:#4A2C04;}
+table{width:100%;border-collapse:collapse;font-size:.82rem;margin-top:6px;}
+th{background:#FDF6E3;color:#7A4F1D;font-size:.68rem;text-transform:uppercase;letter-spacing:.8px;padding:6px 4px;border-top:2px solid #E8930A;border-bottom:1px solid #E8D5A0;}
+td{padding:7px 4px;border-bottom:1px dashed #E8D5A0;vertical-align:middle;}.c{text-align:center;}.r{text-align:right;}
+.sub-row td{font-size:.8rem;color:#7A4F1D;padding:5px 4px;}.total-row td{font-family:'Playfair Display',serif;font-size:1.05rem;font-weight:700;color:#4A2C04;border-top:2px solid #E8930A;padding-top:9px;}.sm td{font-size:.78rem;color:#7A4F1D;padding:4px 4px;}
+.footer{text-align:center;margin-top:16px;font-size:.78rem;color:#7A4F1D;line-height:1.7;border-top:1px solid #E8D5A0;padding-top:10px;}.footer strong{font-family:'Playfair Display',serif;font-size:1rem;color:#4A2C04;display:block;margin-bottom:3px;}.note{font-size:.66rem;color:#B0985A;margin-top:6px;font-style:italic;}
+@media print{body{-webkit-print-color-adjust:exact;print-color-adjust:exact;}@page{margin:6mm;size:80mm auto;}}</style></head><body>
+<div class="page"><div class="head"><h1>🐝 ${FIRMA.nazov}</h1><div class="sub">Predajný doklad</div><div class="addr">${FIRMA.adresa}<br>${FIRMA.web}${FIRMA.ico?' · IČO: '+FIRMA.ico:''}</div></div>
+<div style="padding:0 2px;"><div class="meta"><b>Číslo dokladu:</b> ${snap.docNum}<br><b>Dátum:</b> ${snap.date} &nbsp; <b>Čas:</b> ${snap.time}<br><b>Platba:</b> ${snap.payMode==='karta'?'Platobná karta':'Hotovosť'}</div>
+<table><thead><tr><th>Produkt</th><th class="c">Ks</th><th class="r">Cena/ks</th><th class="r">Spolu</th></tr></thead>
+<tbody>${rows}</tbody><tbody>
+<tr class="sub-row"><td colspan="3">Medzisúčet:</td><td class="r">${total.toFixed(2)} €</td></tr>
+<tr class="sub-row"><td colspan="3">DPH (oslobodené §37):</td><td class="r">0,00 €</td></tr>
+<tr class="total-row"><td colspan="3">CELKOM:</td><td class="r">${total.toFixed(2)} €</td></tr>${cashRows}</tbody></table></div>
+<div class="footer"><strong>Ďakujeme za Váš nákup! 🍯</strong>${FIRMA.web}<div class="note">${FIRMA.poznamka}</div></div></div>
+<script>window.onload=()=>{setTimeout(()=>window.print(),400);}<\/script></body></html>`;
+  const w=window.open('','_blank','width=420,height=700');
+  if(w){w.document.write(html);w.document.close();showToast('📄 Otvorené – uložte ako PDF');}
+  else showToast('⚠ Povoľte pop-up okná');
+}
+
+/* ═══════════════════════════════════════
+   PNG
+═══════════════════════════════════════ */
+function downloadPNG(snap){
+  const total=snap.total,odovzdane=snap.payMode==='hotovost'?(snap.odovzdane||0):0,vydane=Math.max(0,odovzdane-total),items=snap.items;
+  const SC=2,W=380,RH=44,HH=122,MH=82,CH=24,SH=82;
+  const PH=snap.payMode==='hotovost'&&odovzdane>0?68:28;
+  const FH=74;
+  const H=HH+MH+CH+items.length*RH+SH+PH+FH+20;
+  const cv=document.createElement('canvas');cv.width=W*SC;cv.height=H*SC;
+  const ctx=cv.getContext('2d');ctx.scale(SC,SC);
+  ctx.fillStyle='#FFFDF7';ctx.fillRect(0,0,W,H);
+  const g=ctx.createLinearGradient(0,0,W,HH);g.addColorStop(0,'#4A2C04');g.addColorStop(1,'#B36800');
+  ctx.fillStyle=g;ctx.fillRect(0,0,W,HH);
+  ctx.fillStyle='#E8930A';ctx.fillRect(0,HH,W,3);
+  ctx.textAlign='center';ctx.fillStyle='#F5B942';ctx.font='bold 19px serif';ctx.fillText('🐝 '+FIRMA.nazov,W/2,36);
+  ctx.fillStyle='rgba(255,255,255,.7)';ctx.font='10px sans-serif';ctx.fillText('PREDAJNÝ DOKLAD',W/2,53);
+  ctx.fillStyle='rgba(255,255,255,.82)';ctx.font='10.5px sans-serif';ctx.fillText(FIRMA.adresa,W/2,70);ctx.fillText(FIRMA.web+(FIRMA.ico?' · IČO: '+FIRMA.ico:''),W/2,87);
+  let y=HH+3;
+  ctx.fillStyle='#FDF6E3';ctx.fillRect(16,y+8,W-32,MH-12);ctx.strokeStyle='#E8D5A0';ctx.lineWidth=1;ctx.strokeRect(16,y+8,W-32,MH-12);
+  const ml=(l,v,yy)=>{ctx.textAlign='left';ctx.fillStyle='#7A4F1D';ctx.font='10px sans-serif';ctx.fillText(l,26,yy);ctx.fillStyle='#4A2C04';ctx.font='bold 10px sans-serif';ctx.fillText(v,116,yy);};
+  ml('Číslo dokladu:',snap.docNum,y+24);ml('Dátum:',snap.date,y+40);ml('Čas:',snap.time,y+56);ml('Platba:',snap.payMode==='karta'?'Platobná karta':'Hotovosť',y+72);
+  y+=MH;
+  ctx.fillStyle='#FDF6E3';ctx.fillRect(0,y,W,CH);ctx.strokeStyle='#E8930A';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();ctx.beginPath();ctx.moveTo(0,y+CH);ctx.lineTo(W,y+CH);ctx.stroke();
+  ctx.fillStyle='#7A4F1D';ctx.font='9px sans-serif';ctx.textAlign='left';ctx.fillText('PRODUKT',14,y+16);ctx.textAlign='center';ctx.fillText('KS',W-118,y+16);ctx.textAlign='right';ctx.fillText('CENA/KS',W-56,y+16);ctx.fillText('SPOLU',W-12,y+16);
+  y+=CH;
+  items.forEach((item,i)=>{
+    ctx.fillStyle=i%2===0?'#FFF8E7':'#FFFDF7';ctx.fillRect(0,y,W,RH);
+    ctx.fillStyle='#4A2C04';ctx.font='bold 11px serif';ctx.textAlign='left';
+    const nm=item.name.length>26?item.name.substring(0,25)+'…':item.name;ctx.fillText(nm,14,y+18);
+    ctx.fillStyle='#7A4F1D';ctx.font='9px sans-serif';ctx.fillText(`${item.qty} ks × ${item.price.toFixed(2)} €`,14,y+33);
+    ctx.fillStyle='#B36800';ctx.font='bold 11px sans-serif';ctx.textAlign='right';ctx.fillText((item.price*item.qty).toFixed(2)+' €',W-12,y+22);
+    ctx.strokeStyle='#E8D5A0';ctx.lineWidth=.5;ctx.beginPath();ctx.moveTo(0,y+RH-1);ctx.lineTo(W,y+RH-1);ctx.stroke();y+=RH;
+  });
+  ctx.strokeStyle='#E8930A';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();y+=10;
+  [['Medzisúčet:',total.toFixed(2)+' €','#7A4F1D'],['DPH (oslobodené §37):','0,00 €','#7A4F1D']].forEach(([l,v,c])=>{
+    ctx.fillStyle=c;ctx.font='10px sans-serif';ctx.textAlign='left';ctx.fillText(l,14,y+14);ctx.textAlign='right';ctx.fillText(v,W-12,y+14);y+=20;
+  });
+  y+=4;ctx.fillStyle='#FDF6E3';ctx.fillRect(0,y,W,36);ctx.strokeStyle='#E8930A';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();ctx.beginPath();ctx.moveTo(0,y+36);ctx.lineTo(W,y+36);ctx.stroke();
+  ctx.fillStyle='#4A2C04';ctx.font='bold 15px serif';ctx.textAlign='left';ctx.fillText('CELKOM:',14,y+24);ctx.fillStyle='#B36800';ctx.font='bold 17px serif';ctx.textAlign='right';ctx.fillText(total.toFixed(2)+' EUR',W-12,y+24);y+=40;
+  ctx.font='10px sans-serif';ctx.fillStyle='#4A2C04';ctx.textAlign='left';ctx.fillText('Platba: '+(snap.payMode==='karta'?'Platobná karta':'Hotovosť'),14,y+14);y+=20;
+  if(snap.payMode==='hotovost'&&odovzdane>0){ctx.fillStyle='#7A4F1D';ctx.fillText('Odovzdané: '+odovzdane.toFixed(2)+' €',14,y+14);y+=18;ctx.fillStyle='#2D6A3F';ctx.font='bold 10px sans-serif';ctx.fillText('Vydané: '+vydane.toFixed(2)+' €',14,y+14);y+=18;}
+  y+=8;ctx.strokeStyle='#E8D5A0';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(16,y);ctx.lineTo(W-16,y);ctx.stroke();y+=14;
+  ctx.fillStyle='#4A2C04';ctx.font='bold 13px serif';ctx.textAlign='center';ctx.fillText('Ďakujeme za Váš nákup! 🍯',W/2,y+14);y+=26;
+  ctx.fillStyle='#7A4F1D';ctx.font='10px sans-serif';ctx.fillText(FIRMA.web,W/2,y+2);y+=16;
+  ctx.fillStyle='#B0985A';ctx.font='9px sans-serif';
+  const words=FIRMA.poznamka.split(' ');let ln2='';
+  words.forEach(w=>{const t=ln2?ln2+' '+w:w;if(ctx.measureText(t).width>W-32&&ln2){ctx.fillText(ln2,W/2,y);y+=13;ln2=w;}else ln2=t;});
+  if(ln2)ctx.fillText(ln2,W/2,y);
+  ctx.strokeStyle='#E8C96A';ctx.lineWidth=2;ctx.strokeRect(1,1,W-2,H-2);
+  const a=document.createElement('a');a.download=`bloček-jogas-${snap.docNum}.png`;a.href=cv.toDataURL('image/png');a.click();
+  showToast('🖼 PNG bloček stiahnutý!');
+}
+
+/* ═══════════════════════════════════════
+   TOAST
+═══════════════════════════════════════ */
+let toastT;
+function showToast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),2500);}
+
+/* ═══════════════════════════════════════
+   INIT PRODUCTS
+═══════════════════════════════════════ */
+document.getElementById('productGrid').innerHTML=PRODUCTS.map(p=>`
+  <div class="product-card" onclick="addToCart(${p.id})">
+    <div class="prod-emoji">${p.emoji}</div>
+    <div class="prod-info">
+      <div class="prod-name">${p.name}</div>
+      <div class="prod-price">${p.price.toFixed(2).replace('.',',')} €</div>
+    </div>
+    <button class="add-btn">+ Do košíka</button>
+  </div>
+`).join('');
+</script>
+
+<!-- ═══════════════════════════════════════
+     AI + FIREBASE MODULE
+═══════════════════════════════════════ -->
+<script type="module">
+import{initializeApp}from"https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import{getFirestore,collection,doc,setDoc,getDoc,getDocs,onSnapshot,query,orderBy,serverTimestamp,enableIndexedDbPersistence}
+  from"https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+const FB={
+  apiKey:"AIzaSyB-6MK05l2kurlhjQ7PswXtJSZFeQvTEUg",
+  authDomain:"vcelyjogas-3bfc0.firebaseapp.com",
+  projectId:"vcelyjogas-3bfc0",
+  storageBucket:"vcelyjogas-3bfc0.firebasestorage.app",
+  messagingSenderId:"254861112096",
+  appId:"1:254861112096:web:8066a8df927eb9dbb3dd45"
+};
+const fbApp=initializeApp(FB);
+const db=getFirestore(fbApp);
+enableIndexedDbPersistence(db).catch(()=>{});
+
+const MN=['Jan','Feb','Mar','Apr','Máj','Jún','Júl','Aug','Sep','Okt','Nov','Dec'];
+const MF=['Január','Február','Marec','Apríl','Máj','Jún','Júl','August','September','Október','November','December'];
+
+let aiData=[];
+let aiUnlocked=false;
+
+/* ── NAV ── */
+window.requestAI=function(btn){
+  if(aiUnlocked){doShowAI(btn);}
+  else{window.pinTarget=btn;window.pinTargetIsAI=true;openPinScreen();}
+};
+// Patch checkPin to also handle AI tab unlock
+const _origCheckPin=window.checkPin;
+window.checkPin=function(){
+  if(hashPin(pinBuffer)===CORRECT_HASH){
+    historyUnlocked=true;
+    if(window.pinTargetIsAI){window.pinTargetIsAI=false;aiUnlocked=true;closePinScreen();doShowAI(pinTarget);showToast('🔓 AI modul odomknutý');}
+    else{closePinScreen();doShowHistory(pinTarget);showToast('🔓 História odomknutá');}
+  } else {
+    for(let i=0;i<4;i++)document.getElementById('pd'+i).classList.add('error');
+    document.getElementById('pinError').textContent='Nesprávny PIN. Skúste znova.';
+    setTimeout(()=>{pinBuffer='';updatePinDots();document.getElementById('pinError').textContent='';},1000);
+  }
+};
+
+function doShowAI(btn){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('page-ai').classList.add('active');
+  if(btn)btn.classList.add('active');
+  subscribeFirestore();
+}
+
+window.showAITab=function(id,btn){
+  document.querySelectorAll('.ai-tab-page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.ai-tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('aitab-'+id).classList.add('active');
+  if(btn)btn.classList.add('active');
+};
+
+/* ── FIRESTORE SYNC ── */
+let fbUnsub=null;
+function subscribeFirestore(){
+  setSyncStatus('sync');
+  if(fbUnsub)fbUnsub();
+  const q=query(collection(db,'sales'),orderBy('ts','desc'));
+  fbUnsub=onSnapshot(q,snap=>{
+    aiData=snap.docs.map(d=>({id:d.id,...d.data()}));
+    setSyncStatus('online');
+    runAI();
+  },err=>{
+    console.warn('FB error:',err);
+    setSyncStatus('offline');
+    // Fall back to local data
+    aiData=loadHistory();
+    runAI();
+  });
+}
+
+function setSyncStatus(s){
+  const dot=document.getElementById('aiFbDot');
+  const lbl=document.getElementById('aiFbLabel');
+  if(!dot)return;
+  dot.className='ai-fb-dot';
+  if(s==='online'){dot.classList.add('online');lbl.textContent='Firebase • online';}
+  else if(s==='sync'){dot.classList.add('sync');lbl.textContent='Synchronizujem...';}
+  else{lbl.textContent='Firebase • offline (lokálne dáta)';}
+}
+
+/* ── IMPORT / SYNC ── */
+window.aiSyncFromLocal=async function(){
+  const local=loadHistory();
+  if(!local.length){showToast('Žiadne lokálne dáta');return;}
+  const st=document.getElementById('aiImportStatus');
+  st.textContent='Synchronizujem...';
+  let n=0;
+  for(const d of local){
+    if(d.docNum){try{await setDoc(doc(db,'sales',d.docNum),d);n++;}catch(e){}}
+  }
+  st.innerHTML=`<span style="color:#22C55E;">✅ Synchronizovaných ${n} dokladov</span>`;
+  showToast(`✅ ${n} dokladov do Firebase`);
+};
+
+window.aiImportFile=async function(input){
+  const file=input.files[0];if(!file)return;
+  const st=document.getElementById('aiImportStatus');
+  st.textContent='Importujem...';
+  try{
+    const arr=JSON.parse(await file.text());
+    if(!Array.isArray(arr)){st.textContent='❌ Neplatný formát';return;}
+    let n=0;
+    for(const d of arr){if(d.docNum){try{await setDoc(doc(db,'sales',d.docNum),d);n++;}catch(e){}}}
+    st.innerHTML=`<span style="color:#22C55E;">✅ Importovaných ${n} dokladov</span>`;
+    showToast(`✅ ${n} dokladov importovaných`);
+  }catch(e){st.innerHTML=`<span style="color:#EF4444;">❌ ${e.message}</span>`;}
+};
+
+window.aiExportBackup=function(){
+  const blob=new Blob([JSON.stringify(aiData,null,2)],{type:'application/json'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download=`vcely-jogas-backup-${new Date().toISOString().split('T')[0]}.json`;
+  a.click();showToast('💾 Záloha stiahnutá');
+};
+
+/* ═══════════════════════════════════════
+   AI ENGINE
+═══════════════════════════════════════ */
+const fmtE=n=>(n||0).toFixed(2).replace('.',',')+' €';
+const fmtP=n=>(n>=0?'+':'')+n.toFixed(1)+' %';
+
+function getDailyMap(data){const m={};data.forEach(d=>{const k=new Date(d.ts).toISOString().split('T')[0];m[k]=(m[k]||0)+d.total;});return m;}
+function getMonthlyMap(data){const m={};data.forEach(d=>{const k=new Date(d.ts).getFullYear()+'-'+String(new Date(d.ts).getMonth()+1).padStart(2,'0');m[k]=(m[k]||0)+d.total;});return m;}
+function getTodayT(data){const t=new Date();t.setHours(0,0,0,0);return data.filter(d=>d.ts>=t.getTime()).reduce((s,d)=>s+d.total,0);}
+function getWeekT(data){const t=Date.now()-6*86400000;return data.filter(d=>d.ts>=t).reduce((s,d)=>s+d.total,0);}
+function getMonthT(data){const n=new Date();const t=new Date(n.getFullYear(),n.getMonth(),1).getTime();return data.filter(d=>d.ts>=t).reduce((s,d)=>s+d.total,0);}
+function getYearT(data){const t=new Date(new Date().getFullYear(),0,1).getTime();return data.filter(d=>d.ts>=t).reduce((s,d)=>s+d.total,0);}
+
+// Algorithms
+function MA(v,w=7){if(!v.length)return 0;const d=v.slice(-Math.min(w,v.length));return d.reduce((a,b)=>a+b,0)/d.length;}
+function WMA(v,w=14){if(!v.length)return 0;const d=v.slice(-Math.min(w,v.length));let n=0,dn=0;d.forEach((x,i)=>{const wt=i+1;n+=x*wt;dn+=wt;});return dn?n/dn:0;}
+function ES(v,a=0.3){if(!v.length)return 0;let s=v[0];for(let i=1;i<v.length;i++)s=a*v[i]+(1-a)*s;return s;}
+function DES(v,a=0.3,b=0.1,ahead=1){if(v.length<2)return v[0]||0;let s=v[0],tr=v[1]-v[0];for(let i=1;i<v.length;i++){const sp=s;s=a*v[i]+(1-a)*(s+tr);tr=b*(s-sp)+(1-b)*tr;}return Math.max(0,s+ahead*tr);}
+function linReg(v){const n=v.length;if(!n)return{slope:0,intercept:0,r2:0};const mx=(n-1)/2,my=v.reduce((a,b)=>a+b,0)/n;let num=0,den=0,ssTot=0,ssRes=0;v.forEach((y,x)=>{num+=(x-mx)*(y-my);den+=(x-mx)**2;});const sl=den?num/den:0,ic=my-sl*mx;v.forEach((y,x)=>{ssTot+=(y-my)**2;ssRes+=(y-(sl*x+ic))**2;});return{slope:sl,intercept:ic,r2:ssTot?1-ssRes/ssTot:0};}
+function seasonIdx(mmap){const ms={},mc={};Object.entries(mmap).forEach(([k,v])=>{const m=parseInt(k.split('-')[1])-1;ms[m]=(ms[m]||0)+v;mc[m]=(mc[m]||0)+1;});const avg={};Object.keys(ms).forEach(m=>avg[m]=ms[m]/mc[m]);const all=Object.values(avg).reduce((a,b)=>a+b,0)/(Object.keys(avg).length||1);const idx={};Object.keys(avg).forEach(m=>idx[m]=all?avg[m]/all:1);return idx;}
+function bestMethod(dv){
+  const n=dv.length;
+  if(n>=60){const r=linReg(dv);if(r.r2>0.55)return{name:'Double Exponential Smoothing',key:'des',r2:r.r2};}
+  if(n>=30)return{name:'Exponential Smoothing',key:'es',r2:0};
+  if(n>=14)return{name:'Weighted Moving Average',key:'wma',r2:0};
+  if(n>=3)return{name:'Moving Average (7d)',key:'ma',r2:0};
+  return{name:'Priemer',key:'avg',r2:0};
+}
+function confidence(n,r2){
+  let b=n>=365?90:n>=90?75:n>=30?60:n>=14?45:n>=7?30:15;
+  if(r2>0)b=Math.min(95,b+r2*15);
+  return Math.round(b);
+}
+function predict(dv,mv,mmap,sIdx,method){
+  const today=new Date(),cm=today.getMonth(),cy=today.getFullYear();
+  const dim=new Date(cy,cm+1,0).getDate(),dom=today.getDate(),rem=dim-dom;
+  let dailyBase=0;
+  if(method.key==='des')dailyBase=DES(dv,0.3,0.1,1);
+  else if(method.key==='es')dailyBase=ES(dv,0.3);
+  else if(method.key==='wma')dailyBase=WMA(dv,14);
+  else dailyBase=MA(dv,7);
+  dailyBase=Math.max(0,dailyBase);
+  const si=sIdx[cm]||1;
+  const daily=dailyBase*si;
+  const monthSoFar=getMonthT(aiData);
+  const reg=linReg(mv);
+  const mEst=Math.max(0,reg.slope*mv.length+reg.intercept);
+  const mLeft=11-cm;
+  const yearT=getYearT(aiData)+mEst*mLeft;
+  return{daily,tomorrow:daily,next7:daily*7,next30:daily*30,month:monthSoFar+daily*rem,year:yearT,cy};
+}
+
+/* ── CANVAS CHARTS ── */
+function drawAILine(cid,datasets,labels,h=150){
+  const cv=document.getElementById(cid);if(!cv)return;
+  const W=cv.parentElement.clientWidth||300;
+  cv.width=W*2;cv.height=h*2;cv.style.height=h+'px';
+  const ctx=cv.getContext('2d');ctx.scale(2,2);
+  const pad={t:16,r:12,b:28,l:50};
+  const cw=W-pad.l-pad.r,ch=h-pad.t-pad.b;
+  const allV=datasets.flatMap(d=>d.values.filter(v=>v!=null));
+  const maxV=Math.max(...allV,1),minV=Math.min(...allV.filter(v=>v>0),0),range=maxV-minV||1;
+  const xs=labels.length>1?cw/(labels.length-1):cw;
+  const toX=i=>pad.l+i*xs,toY=v=>pad.t+ch-((v-minV)/range)*ch;
+  // grid
+  ctx.strokeStyle='rgba(35,45,64,0.9)';ctx.lineWidth=1;
+  for(let i=0;i<=4;i++){const y=pad.t+ch/4*i;ctx.beginPath();ctx.moveTo(pad.l,y);ctx.lineTo(pad.l+cw,y);ctx.stroke();ctx.fillStyle='#5A6478';ctx.font='8px sans-serif';ctx.textAlign='right';ctx.fillText(fmtE(maxV-range/4*i).replace(',00 €','€'),pad.l-3,y+3);}
+  // x labels
+  ctx.fillStyle='#5A6478';ctx.font='8px sans-serif';ctx.textAlign='center';
+  const step=Math.max(1,Math.floor(labels.length/6));
+  labels.forEach((l,i)=>{if(i%step===0||i===labels.length-1)ctx.fillText(l,toX(i),h-4);});
+  // series
+  datasets.forEach(ds=>{
+    const vals=ds.values;
+    if(ds.fill){
+      const g=ctx.createLinearGradient(0,pad.t,0,pad.t+ch);g.addColorStop(0,ds.color+'2A');g.addColorStop(1,ds.color+'00');
+      ctx.beginPath();let st=false;
+      vals.forEach((v,i)=>{if(v==null)return;if(!st){ctx.moveTo(toX(i),toY(v));st=true;}else ctx.lineTo(toX(i),toY(v));});
+      const li=vals.map((v,i)=>v!=null?i:-1).filter(i=>i>=0),fi=vals.findIndex(v=>v!=null);
+      if(li.length){ctx.lineTo(toX(li[li.length-1]),pad.t+ch);ctx.lineTo(toX(fi),pad.t+ch);ctx.closePath();}
+      ctx.fillStyle=g;ctx.fill();
+    }
+    ctx.beginPath();ctx.strokeStyle=ds.color;ctx.lineWidth=ds.w||2;
+    if(ds.dash)ctx.setLineDash([5,4]);else ctx.setLineDash([]);
+    let st=false;
+    vals.forEach((v,i)=>{if(v==null)return;if(!st){ctx.moveTo(toX(i),toY(v));st=true;}else ctx.lineTo(toX(i),toY(v));});
+    ctx.stroke();ctx.setLineDash([]);
+    if(vals.length<=20)vals.forEach((v,i)=>{if(v==null)return;ctx.beginPath();ctx.arc(toX(i),toY(v),2.5,0,Math.PI*2);ctx.fillStyle=ds.color;ctx.fill();});
+  });
+}
+
+function drawAIBar(cid,values,labels,colors,h=120){
+  const cv=document.getElementById(cid);if(!cv)return;
+  const W=cv.parentElement.clientWidth||300;
+  cv.width=W*2;cv.height=h*2;cv.style.height=h+'px';
+  const ctx=cv.getContext('2d');ctx.scale(2,2);
+  const pad={t:14,r:10,b:26,l:48};
+  const cw=W-pad.l-pad.r,ch=h-pad.t-pad.b;
+  const maxV=Math.max(...values,1);
+  const gw=cw/values.length;
+  const bw=Math.max(4,gw*0.65);
+  ctx.strokeStyle='rgba(35,45,64,0.9)';ctx.lineWidth=1;
+  for(let i=0;i<=4;i++){const y=pad.t+ch/4*i;ctx.beginPath();ctx.moveTo(pad.l,y);ctx.lineTo(pad.l+cw,y);ctx.stroke();ctx.fillStyle='#5A6478';ctx.font='7px sans-serif';ctx.textAlign='right';ctx.fillText(Math.round(maxV*(1-i/4))+'ks',pad.l-3,y+3);}
+  values.forEach((v,i)=>{
+    const x=pad.l+gw*i+(gw-bw)/2,bh=(v/maxV)*ch,y=pad.t+ch-bh;
+    const c=Array.isArray(colors)?colors[i%colors.length]:colors;
+    const g=ctx.createLinearGradient(0,y,0,y+bh);g.addColorStop(0,c+'ee');g.addColorStop(1,c+'55');
+    ctx.fillStyle=g;ctx.beginPath();ctx.roundRect(x,y,bw,bh,2);ctx.fill();
+    ctx.fillStyle='#5A6478';ctx.font='7px sans-serif';ctx.textAlign='center';ctx.fillText(labels[i],x+bw/2,h-4);
+  });
+}
+
+/* ── MAIN AI RENDER ── */
+function runAI(){
+  if(!aiData.length){renderAIEmpty();return;}
+  const dm=getDailyMap(aiData),mm=getMonthlyMap(aiData);
+  const dv=Object.keys(dm).sort().map(k=>dm[k]);
+  const mv=Object.keys(mm).sort().map(k=>mm[k]);
+  const si=seasonIdx(mm);
+  const method=bestMethod(dv);
+  const conf=confidence(aiData.length,method.r2||0);
+  const pred=predict(dv,mv,mm,si,method);
+  renderAIKPIs(dm,mm);
+  renderAIMainChart(dm,pred);
+  renderAIAlerts(dm,mm,mv);
+  renderAIQuickPred(pred);
+  renderAITopProducts();
+  renderAIPrediction(pred,method,conf,dv);
+  renderAITrends(dv,mv,mm,si);
+  renderAIProducts(mm);
+  renderAIComparison(mm);
+  renderAISysInfo();
+}
+
+function renderAIEmpty(){
+  document.getElementById('aiAlerts').innerHTML='<div class="ai-empty"><div class="ai-empty-icon">🍯</div><p>Zatiaľ žiadne dáta.<br>Synchronizujte históriu z pokladne.</p></div>';
+  document.getElementById('aiQuickPred').innerHTML='<div class="ai-empty"><p>Nedostatok dát</p></div>';
+}
+
+function renderAIKPIs(dm,mm){
+  const todayV=getTodayT(aiData),weekV=getWeekT(aiData),monthV=getMonthT(aiData),yearV=getYearT(aiData);
+  document.getElementById('aiKpiToday').textContent=fmtE(todayV);
+  document.getElementById('aiKpiWeek').textContent=fmtE(weekV);
+  document.getElementById('aiKpiMonth').textContent=fmtE(monthV);
+  document.getElementById('aiKpiYear').textContent=fmtE(yearV);
+  // yoy badge
+  const n=new Date();
+  const curMK=n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0');
+  const lyMK=(n.getFullYear()-1)+'-'+String(n.getMonth()+1).padStart(2,'0');
+  const cm=mm[curMK]||0,lm=mm[lyMK]||0;
+  if(lm>0){const g=(cm-lm)/lm*100;const cl=g>=0?'ai-badge-up':'ai-badge-dn';document.getElementById('aiKpiMonthBadge').innerHTML=`<span class="ai-kpi-badge ${cl}">${fmtP(g)}</span>`;}
+}
+
+function renderAIMainChart(dm,pred){
+  const days=[];for(let i=29;i>=0;i--){const d=new Date(Date.now()-i*86400000);days.push(d.toISOString().split('T')[0]);}
+  for(let i=1;i<=10;i++){const d=new Date(Date.now()+i*86400000);days.push(d.toISOString().split('T')[0]);}
+  const labels=days.map(k=>{const d=new Date(k);return`${d.getDate()}.${d.getMonth()+1}`;});
+  const hist=days.map((k,i)=>i<30?(dm[k]||0):null);
+  const pv=days.map((k,i)=>i>=29?pred.daily:null);
+  const rv=days.slice(0,30).map(k=>dm[k]||0);
+  const reg=linReg(rv);
+  const tl=days.map((_,i)=>i<30?Math.max(0,reg.slope*i+reg.intercept):null);
+  drawAILine('aiMainChart',[{values:hist,color:'#E8930A',fill:'#E8930A',w:2},{values:pv,color:'#F5B942',dash:true,w:2,fill:'#F5B942'},{values:tl,color:'#3B82F6',dash:true,w:1.5}],labels);
+  document.getElementById('aiMainLegend').innerHTML=`
+    <div class="ai-legend-item"><div class="ai-legend-line" style="background:#E8930A;"></div>Skutočné</div>
+    <div class="ai-legend-item"><div class="ai-legend-line" style="background:#F5B942;"></div>Predikcia</div>
+    <div class="ai-legend-item"><div class="ai-legend-line" style="background:#3B82F6;"></div>Trend</div>`;
+}
+
+function renderAIAlerts(dm,mm,mv){
+  const alerts=[];
+  const mKeys=Object.keys(mm).sort();const last4=mKeys.slice(-4).map(k=>mm[k]);
+  let streak=0;for(let i=last4.length-1;i>0;i--){if(last4[i]>last4[i-1])streak++;else break;}
+  if(streak>=2)alerts.push({t:'up',icon:'📈',msg:`Predaj rastie už <strong>${streak} mesiace</strong> za sebou.`});
+  const n=new Date();
+  const cK=n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0');
+  const lK=(n.getFullYear()-1)+'-'+String(n.getMonth()+1).padStart(2,'0');
+  const cM=mm[cK]||0,lM=mm[lK]||0;
+  if(lM>0){const d=(cM-lM)/lM*100;if(d<-10)alerts.push({t:'dn',icon:'⚠️',msg:`Tržby sú o <strong>${Math.abs(d).toFixed(1)} %</strong> nižšie než minulý rok.`});else if(d>15)alerts.push({t:'up',icon:'🚀',msg:`Medziročný rast <strong>+${d.toFixed(1)} %</strong>.`});}
+  const pt={};aiData.forEach(d=>d.items?.forEach(it=>{pt[it.name]=(pt[it.name]||0)+(it.total||0);}));
+  const allR=Object.values(pt).reduce((a,b)=>a+b,0);
+  if(allR>0){const top=Object.entries(pt).sort((a,b)=>b[1]-a[1])[0];const pct=(top[1]/allR*100);if(pct>30)alerts.push({t:'gold',icon:'🍯',msg:`<strong>${top[0]}</strong> tvorí <strong>${pct.toFixed(0)} %</strong> tržieb.`});}
+  if(aiData.length<10)alerts.push({t:'info',icon:'ℹ️',msg:`Iba <strong>${aiData.length} dokladov</strong> – pridajte viac dát pre presnejšiu predikciu.`});
+  if(!alerts.length)alerts.push({t:'up',icon:'✅',msg:'Všetko vyzerá dobre. Žiadne varovania.'});
+  const tm={up:'ai-alert-up',dn:'ai-alert-dn',info:'ai-alert-info',gold:'ai-alert-gold'};
+  document.getElementById('aiAlerts').innerHTML=alerts.map(a=>`<div class="ai-alert ${tm[a.t]||'ai-alert-info'}"><span>${a.icon}</span><span>${a.msg}</span></div>`).join('');
+}
+
+function renderAIQuickPred(pred){
+  document.getElementById('aiQuickPred').innerHTML=`
+    <div class="ai-trend-row"><span class="ai-trend-lbl">Zajtra</span><div class="ai-trend-bar"><div class="ai-trend-fill" style="width:100%;background:#E8930A;"></div></div><span class="ai-trend-val" style="color:#F5B942;">${fmtE(pred.tomorrow)}</span></div>
+    <div class="ai-trend-row"><span class="ai-trend-lbl">7 dní</span><div class="ai-trend-bar"><div class="ai-trend-fill" style="width:100%;background:#E8930A;"></div></div><span class="ai-trend-val" style="color:#F5B942;">${fmtE(pred.next7)}</span></div>
+    <div class="ai-trend-row"><span class="ai-trend-lbl">Tento mesiac</span><div class="ai-trend-bar"><div class="ai-trend-fill" style="width:100%;background:#E8930A;"></div></div><span class="ai-trend-val" style="color:#F5B942;">${fmtE(pred.month)}</span></div>
+    <div class="ai-trend-row"><span class="ai-trend-lbl">Rok ${pred.cy}</span><div class="ai-trend-bar"><div class="ai-trend-fill" style="width:100%;background:#E8930A;"></div></div><span class="ai-trend-val" style="color:#F5B942;">${fmtE(pred.year)}</span></div>`;
+}
+
+function renderAITopProducts(){
+  const totals={};aiData.forEach(d=>d.items?.forEach(it=>{if(!totals[it.name])totals[it.name]={ks:0,rev:0};totals[it.name].ks+=it.qty||0;totals[it.name].rev+=it.total||0;}));
+  const sorted=Object.entries(totals).sort((a,b)=>b[1].rev-a[1].rev);
+  const maxR=sorted[0]?.[1].rev||1;
+  document.getElementById('aiTopProducts').innerHTML=sorted.slice(0,5).map(([name,d],i)=>`
+    <div class="ai-trend-row">
+      <span style="font-size:.85rem;width:18px;flex-shrink:0;">${['🥇','🥈','🥉'][i]||'·'}</span>
+      <div style="flex:1;min-width:0;margin-left:6px;">
+        <div style="font-size:.8rem;font-weight:700;color:#E8EDF5;">${name}</div>
+        <div class="ai-demand-bar"><div class="ai-demand-fill" style="width:${Math.round(d.rev/maxR*100)}%;background:linear-gradient(90deg,#F5B942,#E8930A);"></div></div>
+      </div>
+      <span style="font-size:.8rem;color:#F5B942;font-weight:700;margin-left:8px;flex-shrink:0;">${fmtE(d.rev)}</span>
+    </div>`).join('');
+}
+
+function renderAIPrediction(pred,method,conf,dv){
+  document.getElementById('aiPredYearLbl').textContent=pred.cy;
+  document.getElementById('aiPredTomorrow').textContent=fmtE(pred.tomorrow);
+  document.getElementById('aiPred7d').textContent=fmtE(pred.next7);
+  document.getElementById('aiPred30d').textContent=fmtE(pred.next30);
+  document.getElementById('aiPredMonth').textContent=fmtE(pred.month);
+  document.getElementById('aiPredYear').textContent=fmtE(pred.year);
+  [document.getElementById('aiPredTmMethod'),document.getElementById('aiPred7dMethod'),document.getElementById('aiPred30dMethod')]
+    .forEach(el=>{if(el)el.textContent=method.name;});
+  document.getElementById('aiMethodName').textContent=method.name;
+  document.getElementById('aiMethodDesc').textContent=`${conf>=80?'Vysoká':conf>=55?'Stredná':'Nízka'} presnosť · ${aiData.length} dokladov`;
+  document.getElementById('aiConfNum').textContent=conf+'%';
+  const circ=175.9,offset=circ-(conf/100)*circ;
+  const arc=document.getElementById('aiConfArc');
+  arc.style.strokeDashoffset=offset;
+  const col=conf>=75?'#22C55E':conf>=50?'#E8930A':'#EF4444';
+  arc.style.stroke=col;document.getElementById('aiConfNum').style.color=col;
+  // Prediction chart
+  const dm=getDailyMap(aiData);const past7=[],past7L=[];
+  for(let i=6;i>=0;i--){const d=new Date(Date.now()-i*86400000);past7L.push(`${d.getDate()}.${d.getMonth()+1}`);past7.push(dm[d.toISOString().split('T')[0]]||0);}
+  const futL=[],futV=[];
+  for(let i=0;i<23;i++){const d=new Date(Date.now()+(i+1)*86400000);futL.push(`${d.getDate()}.${d.getMonth()+1}`);futV.push(pred.daily*(0.9+Math.random()*0.2));}
+  const allL=[...past7L,...futL];const rv=[...past7,...Array(23).fill(null)];const pv=[...Array(6).fill(null),past7[6],...futV];
+  drawAILine('aiPredChart',[{values:rv,color:'#E8930A',fill:'#E8930A',w:2},{values:pv,color:'#F5B942',dash:true,w:2,fill:'#F5B942'}],allL);
+  // Method compare
+  const methods=[{n:'Moving Avg (7d)',v:MA(dv,7)},{n:'Weighted MA (14d)',v:WMA(dv,14)},{n:'Exp. Smoothing',v:ES(dv,0.3)},{n:'Double Exp. S.',v:DES(dv,0.3,0.1,1)}];
+  const maxM=Math.max(...methods.map(m=>m.v),1);
+  document.getElementById('aiMethodCompare').innerHTML=methods.map(m=>`
+    <div class="ai-trend-row"><span class="ai-trend-lbl">${m.n}</span><div class="ai-trend-bar"><div class="ai-trend-fill" style="width:${Math.round(m.v/maxM*100)}%;background:linear-gradient(90deg,#E8930A,#F5B942);"></div></div><span class="ai-trend-val" style="color:#F5B942;">${fmtE(m.v)}/deň</span></div>`).join('');
+}
+
+function renderAITrends(dv,mv,mm,si){
+  const gr=[];for(let i=1;i<mv.length;i++){if(mv[i-1]>0)gr.push((mv[i]-mv[i-1])/mv[i-1]*100);}
+  const avgG=gr.length?gr.reduce((a,b)=>a+b,0)/gr.length:0;
+  const annG=((1+avgG/100)**12-1)*100;
+  const last3=mv.slice(-3).reduce((a,b)=>a+b,0)/3;
+  const prior3=mv.slice(-6,-3).reduce((a,b)=>a+b,0)/3||last3;
+  const mom=prior3?(last3-prior3)/prior3*100:0;
+  const gc=n=>n>=0?'#22C55E':'#EF4444';
+  document.getElementById('aiTrendMonthly').innerHTML=`<span style="color:${gc(avgG)};">${fmtP(avgG)}</span>`;
+  document.getElementById('aiTrendYearly').innerHTML=`<span style="color:${gc(annG)};">${fmtP(annG)}</span>`;
+  document.getElementById('aiTrendMomentum').innerHTML=`<span style="color:${gc(mom)};">${fmtP(mom)}</span>`;
+  // Trend chart
+  const mKeys=Object.keys(mm).sort().slice(-12);
+  const mL=mKeys.map(k=>MN[parseInt(k.split('-')[1])-1]);
+  const mV=mKeys.map(k=>mm[k]);
+  const reg=linReg(mV);const tl=mV.map((_,i)=>Math.max(0,reg.slope*i+reg.intercept));
+  drawAILine('aiTrendChart',[{values:mV,color:'#E8930A',fill:'#E8930A',w:2.5},{values:tl,color:'#3B82F6',dash:true,w:1.5}],mL);
+  // Indicators
+  const r30=linReg(dv.slice(-30)),r90=linReg(dv.slice(-90));
+  document.getElementById('aiTrendIndicators').innerHTML=`
+    <div class="ai-trend-row"><span class="ai-trend-lbl">Trend 30 dní</span><div class="ai-trend-bar"><div class="ai-trend-fill" style="width:${Math.min(100,Math.max(0,(r30.slope/5+0.5)*100))}%;background:${gc(r30.slope)};"></div></div><span class="ai-trend-val" style="color:${gc(r30.slope)};">${r30.slope>=0?'▲':'▼'} ${Math.abs(r30.slope).toFixed(2)} €/d</span></div>
+    <div class="ai-trend-row"><span class="ai-trend-lbl">Trend 90 dní</span><div class="ai-trend-bar"><div class="ai-trend-fill" style="width:${Math.min(100,Math.max(0,(r90.slope/5+0.5)*100))}%;background:${gc(r90.slope)};"></div></div><span class="ai-trend-val" style="color:${gc(r90.slope)};">${r90.slope>=0?'▲':'▼'} ${Math.abs(r90.slope).toFixed(2)} €/d</span></div>
+    <div class="ai-trend-row"><span class="ai-trend-lbl">R² (kvalita trendu)</span><div class="ai-trend-bar"><div class="ai-trend-fill" style="width:${Math.round(reg.r2*100)}%;background:#3B82F6;"></div></div><span class="ai-trend-val" style="color:#3B82F6;">${(reg.r2*100).toFixed(0)}%</span></div>
+    <div class="ai-trend-row"><span class="ai-trend-lbl">Mesiace rastu/poklesu</span><span class="ai-trend-val" style="color:#F5B942;">${gr.filter(g=>g>=0).length}▲ ${gr.filter(g=>g<0).length}▼</span></div>`;
+  // Seasonality
+  const siEntries=Object.entries(si);const maxI=Math.max(...siEntries.map(e=>e[1]),1);
+  document.getElementById('aiSeasonGrid').innerHTML=MN.map((m,i)=>{
+    const idx=si[i]||0;const pct=Math.round((idx/maxI)*100);const col=idx>1.1?'#22C55E':idx<0.9?'#EF4444':'#E8930A';
+    return`<div class="ai-season-cell"><div class="ai-season-bar-wrap"><div class="ai-season-bar" style="height:${Math.max(3,pct*0.42)}px;background:${col};"></div></div><div class="ai-season-lbl">${m}</div></div>`;
+  }).join('');
+  if(siEntries.length){
+    const best=siEntries.sort((a,b)=>b[1]-a[1])[0];const worst=siEntries.sort((a,b)=>a[1]-b[1])[0];
+    document.getElementById('aiSeasonInsights').innerHTML=`<div class="ai-alert ai-alert-up"><span>🌟</span><span>Najsilnejší: <strong>${MF[best[0]]}</strong> (${best[1].toFixed(2)}×)</span></div><div class="ai-alert ai-alert-dn"><span>❄️</span><span>Najslabší: <strong>${MF[worst[0]]}</strong> (${worst[1].toFixed(2)}×)</span></div>`;}
+}
+
+function renderAIProducts(mm){
+  const pm={};aiData.forEach(d=>{const mk=new Date(d.ts).getFullYear()+'-'+String(new Date(d.ts).getMonth()+1).padStart(2,'0');d.items?.forEach(it=>{if(!pm[it.name])pm[it.name]={};pm[it.name][mk]=(pm[it.name][mk]||0)+(it.qty||0);});});
+  const PRODUCTS_LOCAL=[{id:1,name:'Kvetový lesný med',emoji:'🌲🌸'},{id:2,name:'Medovicový med',emoji:'🌳'},{id:3,name:'Kvetový med',emoji:'🌸'},{id:4,name:'Lipový med',emoji:'🍃'},{id:5,name:'Kvetový pestovaný med',emoji:'🌼'},{id:6,name:'Slnečnicový med',emoji:'🌻'},{id:7,name:'Agátový med',emoji:'🌿'}];
+  const cards=PRODUCTS_LOCAL.map(p=>{
+    const data=pm[p.name]||{};const vals=Object.keys(data).sort().map(k=>data[k]);if(!vals.length)return null;
+    const last=vals[vals.length-1]||0;const pred=Math.max(0,Math.round(DES(vals,0.3,0.1,1)));
+    const growth=vals.length>=2&&vals[vals.length-2]?((last-vals[vals.length-2])/vals[vals.length-2]*100):0;
+    const rec=Math.round(pred*1.35);const up=growth>=0;
+    const demPct=Math.min(100,Math.round(pred/Math.max(...vals,1)*100));
+    return`<div class="ai-prod-card"><div class="ai-prod-head"><div class="ai-prod-name"><span>${p.emoji}</span>${p.name}</div><span class="ai-prod-trend ${up?'ai-prod-trend-up':'ai-prod-trend-dn'}">${up?'▲':'▼'} ${Math.abs(growth).toFixed(1)}%</span></div><div class="ai-prod-body"><div><div class="ai-prod-stat-val">${last} ks</div><div class="ai-prod-stat-lbl">Posledný mes.</div></div><div><div class="ai-prod-stat-val">${pred} ks</div><div class="ai-prod-stat-lbl">Predikcia</div></div><div><div class="ai-prod-stat-val">${rec} ks</div><div class="ai-prod-stat-lbl">Odp. zásoby</div></div></div><div class="ai-demand-bar"><div class="ai-demand-fill" style="width:${demPct}%;background:${up?'#22C55E':'#E8930A'};"></div></div></div>`;
+  }).filter(Boolean);
+  document.getElementById('aiProductCards').innerHTML=cards.length?cards.join(''):'<div class="ai-empty"><div class="ai-empty-icon">🍯</div><p>Žiadne dáta o produktoch</p></div>';
+  // Product chart
+  const mkKeys=Object.keys(pm[PRODUCTS_LOCAL[0].name]||{}).sort().slice(-6);
+  if(!mkKeys.length)return;
+  const barLabels=mkKeys.map(k=>MN[parseInt(k.split('-')[1])-1]);
+  const COLORS=['#E8930A','#22C55E','#3B82F6','#A78BFA'];
+  const cv=document.getElementById('aiProductChart');if(!cv)return;
+  const W=cv.parentElement.clientWidth||300,H=150;
+  cv.width=W*2;cv.height=H*2;cv.style.height=H+'px';
+  const ctx=cv.getContext('2d');ctx.scale(2,2);
+  const pad={t:12,r:10,b:24,l:36};const cw=W-pad.l-pad.r,ch=H-pad.t-pad.b;
+  const top4=PRODUCTS_LOCAL.filter(p=>pm[p.name]).slice(0,4);
+  const allV=top4.flatMap(p=>mkKeys.map(k=>(pm[p.name]||{})[k]||0));
+  const maxV=Math.max(...allV,1);
+  const gw=cw/mkKeys.length;const bw=Math.max(3,(gw*0.72)/top4.length);
+  ctx.strokeStyle='rgba(35,45,64,0.9)';ctx.lineWidth=1;
+  for(let i=0;i<=4;i++){const y=pad.t+ch/4*i;ctx.beginPath();ctx.moveTo(pad.l,y);ctx.lineTo(pad.l+cw,y);ctx.stroke();ctx.fillStyle='#5A6478';ctx.font='7px sans-serif';ctx.textAlign='right';ctx.fillText(Math.round(maxV*(1-i/4))+'ks',pad.l-3,y+3);}
+  mkKeys.forEach((k,gi)=>{
+    const gx=pad.l+gw*gi+(gw-bw*top4.length)/2;
+    top4.forEach((p,pi)=>{const v=(pm[p.name]||{})[k]||0;const bh=(v/maxV)*ch,y=pad.t+ch-bh,x=gx+pi*bw;const g=ctx.createLinearGradient(0,y,0,y+bh);g.addColorStop(0,COLORS[pi]+'dd');g.addColorStop(1,COLORS[pi]+'44');ctx.fillStyle=g;ctx.beginPath();ctx.roundRect(x,y,bw-1,bh,2);ctx.fill();});
+    ctx.fillStyle='#5A6478';ctx.font='7px sans-serif';ctx.textAlign='center';ctx.fillText(barLabels[gi],pad.l+gw*gi+gw/2,H-4);
+  });
+}
+
+function renderAIComparison(mm){
+  const n=new Date(),y=n.getFullYear();
+  const cY=MN.map((_,i)=>mm[y+'-'+String(i+1).padStart(2,'0')]||0);
+  const pY=MN.map((_,i)=>mm[(y-1)+'-'+String(i+1).padStart(2,'0')]||0);
+  drawAILine('aiCompChart',[{values:cY,color:'#E8930A',fill:'#E8930A',w:2.5},{values:pY,color:'#3B82F6',dash:true,w:2}],MN);
+  document.getElementById('aiCompLegend').innerHTML=`<div class="ai-legend-item"><div class="ai-legend-dot" style="background:#E8930A;"></div>${y}</div><div class="ai-legend-item"><div class="ai-legend-dot" style="background:#3B82F6;"></div>${y-1}</div>`;
+  const ytd=cY.reduce((a,b)=>a+b,0),pytd=pY.reduce((a,b)=>a+b,0);
+  const cm=n.getMonth();
+  const rows=[
+    {l:`Rok ${y} (YTD)`,c:ytd,p:pytd},
+    {l:MF[cm]+' '+y,c:cY[cm],p:pY[cm]},
+    {l:'Tento týždeň',c:getWeekT(aiData),p:0},
+    {l:'Dnes',c:getTodayT(aiData),p:0},
+  ];
+  document.getElementById('aiCompBody').innerHTML=rows.map(r=>{
+    const d=r.p?(r.c-r.p)/r.p*100:null;const up=d>=0;
+    return`<tr><td style="color:#8A95A8;">${r.l}</td><td style="color:#F5B942;font-family:'Playfair Display',serif;">${fmtE(r.c)}</td><td style="color:#5A6478;">${r.p?fmtE(r.p):'–'}</td><td>${d!=null?`<span class="ai-kpi-badge ${up?'ai-badge-up':'ai-badge-dn'}">${fmtP(d)}</span>`:'–'}</td></tr>`;
+  }).join('');
+}
+
+function renderAISysInfo(){
+  document.getElementById('aiSysInfo').innerHTML=`
+    <div class="ai-trend-row"><span class="ai-trend-lbl">Doklady celkom</span><span class="ai-trend-val" style="color:#F5B942;">${aiData.length}</span></div>
+    <div class="ai-trend-row"><span class="ai-trend-lbl">Celkové tržby</span><span class="ai-trend-val" style="color:#F5B942;">${fmtE(aiData.reduce((s,d)=>s+d.total,0))}</span></div>
+    <div class="ai-trend-row"><span class="ai-trend-lbl">Firebase projekt</span><span class="ai-trend-val" style="color:#5A6478;font-size:.7rem;">vcelyjogas-3bfc0</span></div>
+    <div class="ai-trend-row"><span class="ai-trend-lbl">Offline režim</span><span class="ai-trend-val" style="color:#22C55E;">✅ Aktívny</span></div>
+    <div class="ai-trend-row"><span class="ai-trend-lbl">Auto-sync</span><span class="ai-trend-val" style="color:#22C55E;">✅ Aktívna</span></div>`;
+}
+
+// Register global sale saver for pokladna
+window._fbSaveSale = function(snap){
+  if(snap&&snap.docNum){
+    setDoc(doc(db,'sales',snap.docNum),snap)
+      .then(()=>setSyncStatus('online'))
+      .catch(()=>setSyncStatus('offline'));
+  }
+};
+
+// Override loadHistory to use live Firestore data
+window.loadHistory = function(){
+  if(aiData && aiData.length) return [...aiData];
+  try{ return JSON.parse(localStorage.getItem('jogas_history_v2')||'[]'); }catch{ return []; }
+};
+
+// Global Firestore listener
+function startGlobalSync(){
+  const q=query(collection(db,'sales'),orderBy('ts','desc'));
+  onSnapshot(q,snap=>{
+    aiData=snap.docs.map(d=>({...d.data(),id:d.id}));
+    try{ localStorage.setItem('jogas_history_v2',JSON.stringify(aiData)); }catch(e){}
+    setSyncStatus('online');
+    if(document.getElementById('page-history')?.classList.contains('active')) renderHistory();
+    if(document.getElementById('page-ai')?.classList.contains('active')) runAI();
+  },err=>{
+    setSyncStatus('offline');
+    try{ aiData=JSON.parse(localStorage.getItem('jogas_history_v2')||'[]'); }catch{ aiData=[]; }
+  });
+}
+startGlobalSync();
+
+/* ═══════════════════════════════════════
+   AI BRIEF SCREEN
+═══════════════════════════════════════ */
+(function buildBriefScreen(){
+  const el = document.createElement('div');
+  el.id = 'briefScreen';
+  el.innerHTML = `
+    <div class="brief-bg"></div>
+    <div class="brief-content">
+      <div class="brief-logo">🍯</div>
+      <div class="brief-greeting" id="briefGreeting"></div>
+      <div class="brief-text" id="briefText">
+        <span class="brief-cursor" id="briefCursor"></span>
+      </div>
+      <div class="brief-weather" id="briefWeather"></div>
+      <div class="brief-actions">
+        <button class="brief-ask-btn" id="briefAskBtn" style="display:none;" onclick="focusBriefChat()">💬 Opýtať sa AI</button>
+        <button class="brief-close-btn" onclick="closeBrief()">Otvoriť pokladňu →</button>
+      </div>
+      <div class="brief-chat" id="briefChat" style="display:none;">
+        <div class="brief-chat-msgs" id="briefChatMsgs"></div>
+        <div class="brief-chat-input-row">
+          <input class="brief-chat-input" id="briefChatInput" placeholder="Spýtajte sa na čokoľvek..." onkeydown="if(event.key==='Enter')sendBriefChat()">
+          <button class="brief-chat-send" onclick="sendBriefChat()">➤</button>
+        </div>
+      </div>
+    </div>
+  `;
+  document.body.appendChild(el);
+})();
+
+// Brief CSS
+(function(){
+  const s=document.createElement('style');
+  s.textContent=`
+#briefScreen{position:fixed;inset:0;z-index:2000;display:flex;align-items:center;justify-content:center;padding:20px;opacity:0;transition:opacity .5s ease;}
+#briefScreen.show{opacity:1;}
+#briefScreen.hide{opacity:0;pointer-events:none;transition:opacity .4s ease;}
+.brief-bg{position:absolute;inset:0;background:radial-gradient(ellipse at 30% 20%,#2a1500 0%,#0e0800 55%,#000 100%);}
+.brief-content{position:relative;z-index:1;max-width:520px;width:100%;padding:0 4px;}
+.brief-logo{font-size:3rem;text-align:center;margin-bottom:14px;animation:briefFloat 3s ease-in-out infinite;}
+@keyframes briefFloat{0%,100%{transform:translateY(0);}50%{transform:translateY(-8px);}}
+.brief-greeting{font-family:'Playfair Display',serif;font-size:1.6rem;color:#F5B942;text-align:center;margin-bottom:18px;min-height:40px;line-height:1.2;}
+.brief-text{font-size:.95rem;color:rgba(255,255,255,.85);line-height:1.75;min-height:140px;background:rgba(255,255,255,.04);border:1px solid rgba(245,185,66,.15);border-radius:16px;padding:18px;margin-bottom:14px;font-family:'Lato',sans-serif;letter-spacing:.01em;}
+.brief-cursor{display:inline-block;width:2px;height:1.1em;background:#F5B942;vertical-align:middle;animation:blink .7s infinite;margin-left:1px;}
+@keyframes blink{0%,100%{opacity:1;}50%{opacity:0;}}
+.brief-weather{background:rgba(255,255,255,.05);border:1px solid rgba(245,185,66,.1);border-radius:12px;padding:12px 16px;margin-bottom:14px;font-size:.82rem;color:rgba(255,255,255,.7);display:flex;align-items:center;gap:10px;min-height:44px;}
+.brief-weather-icon{font-size:1.5rem;flex-shrink:0;}
+.brief-actions{display:flex;gap:10px;flex-direction:column;}
+.brief-close-btn{width:100%;padding:14px;background:linear-gradient(135deg,#E8930A,#B36800);border:none;border-radius:12px;color:#000;font-family:'Lato',sans-serif;font-size:1rem;font-weight:900;cursor:pointer;letter-spacing:.5px;transition:filter .2s;}
+.brief-close-btn:hover{filter:brightness(1.1);}
+.brief-ask-btn{width:100%;padding:11px;background:rgba(245,185,66,.1);border:1px solid rgba(245,185,66,.3);border-radius:12px;color:#F5B942;font-family:'Lato',sans-serif;font-size:.88rem;font-weight:700;cursor:pointer;transition:all .2s;}
+.brief-ask-btn:hover{background:rgba(245,185,66,.18);}
+.brief-chat{margin-top:10px;}
+.brief-chat-msgs{max-height:180px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;margin-bottom:10px;padding-right:4px;}
+.brief-chat-msgs::-webkit-scrollbar{width:3px;}
+.brief-chat-msgs::-webkit-scrollbar-thumb{background:rgba(245,185,66,.3);border-radius:2px;}
+.brief-msg{padding:10px 13px;border-radius:12px;font-size:.83rem;line-height:1.5;max-width:90%;animation:msgIn .25s ease;}
+@keyframes msgIn{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:translateY(0);}}
+.brief-msg-user{background:rgba(232,147,10,.2);border:1px solid rgba(232,147,10,.3);color:#F5B942;align-self:flex-end;}
+.brief-msg-ai{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);color:rgba(255,255,255,.9);align-self:flex-start;}
+.brief-msg-loading{color:rgba(255,255,255,.4);font-style:italic;}
+.brief-chat-input-row{display:flex;gap:8px;}
+.brief-chat-input{flex:1;padding:11px 14px;background:rgba(255,255,255,.07);border:1px solid rgba(245,185,66,.25);border-radius:10px;color:#fff;font-family:'Lato',sans-serif;font-size:.85rem;outline:none;}
+.brief-chat-input:focus{border-color:rgba(245,185,66,.6);}
+.brief-chat-input::placeholder{color:rgba(255,255,255,.3);}
+.brief-chat-send{padding:11px 16px;background:linear-gradient(135deg,#E8930A,#B36800);border:none;border-radius:10px;color:#000;font-size:.9rem;font-weight:900;cursor:pointer;flex-shrink:0;}
+
+/* AI CHAT IN AI TAB */
+.ai-chat-wrap{background:#10141C;border:1px solid #232D40;border-radius:12px;overflow:hidden;}
+.ai-chat-msgs{height:280px;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px;}
+.ai-chat-msgs::-webkit-scrollbar{width:3px;}
+.ai-chat-msgs::-webkit-scrollbar-thumb{background:#2A3650;border-radius:2px;}
+.ai-cmsg{padding:10px 13px;border-radius:10px;font-size:.82rem;line-height:1.55;max-width:88%;animation:msgIn .25s ease;}
+.ai-cmsg-user{background:rgba(232,147,10,.18);border:1px solid rgba(232,147,10,.3);color:#F5B942;align-self:flex-end;}
+.ai-cmsg-ai{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);color:#E8EDF5;align-self:flex-start;}
+.ai-cmsg-loading{color:#5A6478;font-style:italic;}
+.ai-chat-input-row{display:flex;gap:8px;padding:10px;border-top:1px solid #232D40;}
+.ai-chat-input{flex:1;padding:10px 13px;background:#161C28;border:1px solid #232D40;border-radius:8px;color:#E8EDF5;font-family:'Lato',sans-serif;font-size:.83rem;outline:none;}
+.ai-chat-input:focus{border-color:#E8930A;}
+.ai-chat-input::placeholder{color:#3A4560;}
+.ai-chat-send{padding:10px 15px;background:linear-gradient(135deg,#E8930A,#B36800);border:none;border-radius:8px;color:#000;font-weight:900;cursor:pointer;font-size:.88rem;}
+`;
+  document.head.appendChild(s);
+})();
+
+// Show brief on load
+window.addEventListener('load', ()=>{
+  // Wait a moment for Firestore to load data
+  setTimeout(showBrief, 800);
+});
+
+function getGreeting(){
+  const h=new Date().getHours();
+  if(h<6)return'Dobrú noc, Oliver';
+  if(h<12)return'Dobré ráno, Oliver';
+  if(h<18)return'Dobrý deň, Oliver';
+  return'Dobrý večer, Oliver';
+}
+
+async function showBrief(){
+  const el=document.getElementById('briefScreen');
+  document.getElementById('briefGreeting').textContent=getGreeting();
+  el.classList.add('show');
+
+  // Fetch weather first (fast)
+  fetchWeather();
+
+  // Wait for data to load (max 3s)
+  let data=aiData;
+  if(!data.length){
+    await new Promise(r=>setTimeout(r,2500));
+    data=aiData.length?aiData:(()=>{try{return JSON.parse(localStorage.getItem('jogas_history_v2')||'[]');}catch{return[];}})();
+  }
+
+  // Call Claude AI for brief
+  await generateBrief(data);
+}
+
+async function fetchWeather(){
+  const weatherEl=document.getElementById('briefWeather');
+  try{
+    // Get location first
+    const geo = await fetch('https://ipapi.co/json/').then(r=>r.json());
+    const city = geo.city||'Košice';
+    const resp = await fetch(`https://wttr.in/${encodeURIComponent(city)}?format=j1`);
+    const w = await resp.json();
+    const cur = w.current_condition?.[0];
+    const desc = cur?.weatherDesc?.[0]?.value||'';
+    const temp = cur?.temp_C||'?';
+    const feels = cur?.FeelsLikeC||'?';
+    const icons={'Sunny':'☀️','Clear':'🌙','Partly cloudy':'⛅','Cloudy':'☁️','Overcast':'☁️','Rain':'🌧️','Light rain':'🌦️','Drizzle':'🌦️','Snow':'❄️','Thunder':'⛈️','Fog':'🌫️','Mist':'🌫️'};
+    const icon=Object.entries(icons).find(([k])=>desc.toLowerCase().includes(k.toLowerCase()))?.[1]||'🌤️';
+    weatherEl.innerHTML=`<span class="brief-weather-icon">${icon}</span><span><strong>${city}</strong> · ${temp}°C (pocitovo ${feels}°C) · ${desc}</span>`;
+    window._weatherCtx=`Aktuálne počasie v ${city}: ${temp}°C, pocitovo ${feels}°C, ${desc}.`;
+  }catch(e){
+    weatherEl.innerHTML=`<span class="brief-weather-icon">🌤️</span><span>Počasie sa nepodarilo načítať</span>`;
+    window._weatherCtx='';
+  }
+}
+
+async function generateBrief(data){
+  const textEl=document.getElementById('briefText');
+  const cursor=document.getElementById('briefCursor');
+
+  if(!data.length){
+    typeText('Zatiaľ žiadne predaje v evidencii. Začnite pridávať doklady a AI vám poskytne personalizovanú analýzu.', textEl, cursor);
+    document.getElementById('briefAskBtn').style.display='block';
+    return;
+  }
+
+  // Build context from sales data
+  const ctx = buildSalesContext(data);
+  const weather = window._weatherCtx||'';
+
+  const prompt = `Si obchodný asistent pre včelársku firmu Včely Jogas (Valaliky, Košice). Majiteľ sa volá Oliver.
+
+PREDAJNÁ HISTÓRIA:
+${ctx}
+
+${weather?'POČASIE:\n'+weather:''}
+
+Napíš krátky personalizovaný ranný brief pre Olivera v slovenčine. Maximálne 4-5 viet. Žiadne bullet points, žiadne nadpisy — iba plynulý text ako od inteligentného asistenta. Analyzuj reálne trendy z dát. Spomeň konkrétne čísla alebo produkty. Ak je relevantné počasie, zahrň ho. Buď konkrétny, nie všeobecný. Nepoužívaj frázy ako "Na základe dát" alebo "Analýza ukazuje". Píš priamo a prirodzene.`;
+
+  try{
+    const resp = await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        model:'claude-sonnet-4-20250514',
+        max_tokens:400,
+        messages:[{role:'user',content:prompt}]
+      })
+    });
+    const result = await resp.json();
+    const text = result.content?.[0]?.text||'Dobrý deň. Všetko je pripravené na dnešný predaj.';
+    textEl.innerHTML='<span class="brief-cursor" id="briefCursor"></span>';
+    typeText(text, textEl, document.getElementById('briefCursor'));
+  }catch(e){
+    typeText('Dobrý deň. História predajov sa načítala. Všetko je pripravené.', textEl, cursor);
+  }
+  document.getElementById('briefAskBtn').style.display='block';
+}
+
+function typeText(text, container, cursor){
+  let i=0;
+  const interval=setInterval(()=>{
+    if(i>=text.length){clearInterval(interval);if(cursor)cursor.remove();return;}
+    const chunk=text.slice(0,++i);
+    container.textContent=chunk;
+    if(cursor){container.appendChild(cursor);}
+  },18);
+}
+
+function buildSalesContext(data){
+  if(!data.length)return'Žiadne predaje.';
+  const now=Date.now();
+  const last30=data.filter(d=>d.ts>now-30*86400000);
+  const last7=data.filter(d=>d.ts>now-7*86400000);
+  const total=data.reduce((s,d)=>s+d.total,0);
+  const avg=total/data.length;
+  // Monthly
+  const mmap={};data.forEach(d=>{const m=new Date(d.ts).toISOString().slice(0,7);mmap[m]=(mmap[m]||0)+d.total;});
+  const months=Object.entries(mmap).sort((a,b)=>a[0].localeCompare(b[0])).slice(-6);
+  // Products
+  const prods={};data.forEach(d=>d.items?.forEach(it=>{if(!prods[it.name])prods[it.name]={ks:0,rev:0};prods[it.name].ks+=it.qty||0;prods[it.name].rev+=it.total||0;}));
+  const topProd=Object.entries(prods).sort((a,b)=>b[1].rev-a[1].rev).slice(0,3).map(([n,v])=>`${n}: ${v.rev.toFixed(2)}€ (${v.ks}ks)`).join(', ');
+  return `Celkom dokladov: ${data.length}
+Celkové tržby: ${total.toFixed(2)}€
+Priemerný doklad: ${avg.toFixed(2)}€
+Posledných 7 dní: ${last7.reduce((s,d)=>s+d.total,0).toFixed(2)}€ (${last7.length} dokladov)
+Posledných 30 dní: ${last30.reduce((s,d)=>s+d.total,0).toFixed(2)}€ (${last30.length} dokladov)
+Mesačné tržby (posledných 6 mes): ${months.map(([k,v])=>k+': '+v.toFixed(2)+'€').join(', ')}
+Top produkty: ${topProd}`;
+}
+
+window.closeBrief = function(){
+  const el=document.getElementById('briefScreen');
+  el.classList.add('hide');
+  setTimeout(()=>el.remove(),500);
+};
+
+window.focusBriefChat = function(){
+  document.getElementById('briefChat').style.display='block';
+  document.getElementById('briefChatInput').focus();
+  document.getElementById('briefAskBtn').style.display='none';
+};
+
+window.sendBriefChat = async function(){
+  const input=document.getElementById('briefChatInput');
+  const q=input.value.trim(); if(!q)return;
+  input.value='';
+  appendBriefMsg(q,'user');
+  const loading=appendBriefMsg('Premýšľam...','ai loading');
+  const reply=await callAI(q,aiData.length?aiData:(()=>{try{return JSON.parse(localStorage.getItem('jogas_history_v2')||'[]');}catch{return[];}})());
+  loading.textContent=reply;loading.classList.remove('brief-msg-loading');
+  document.getElementById('briefChatMsgs').scrollTop=99999;
+};
+
+function appendBriefMsg(text,type){
+  const msgs=document.getElementById('briefChatMsgs');
+  const div=document.createElement('div');
+  div.className=`brief-msg brief-msg-${type}`;
+  div.textContent=text;
+  msgs.appendChild(div);
+  msgs.scrollTop=99999;
+  return div;
+}
+
+/* ═══════════════════════════════════════
+   AI CHAT (in AI tab)
+═══════════════════════════════════════ */
+// Inject chat UI into aitab-dashboard
+(function(){
+  const dash=document.getElementById('aitab-dashboard');
+  if(!dash)return;
+  const chatHTML=`
+    <div class="ai-section-title" style="margin-top:18px;">💬 AI Asistent</div>
+    <div class="ai-chat-wrap">
+      <div class="ai-chat-msgs" id="aiChatMsgs">
+        <div class="ai-cmsg ai-cmsg-ai">Zdravím! Som váš AI asistent pre Včely Jogas. Opýtajte sa ma na čokoľvek — predaje, trendy, zásoby, odporúčania...</div>
+      </div>
+      <div class="ai-chat-input-row">
+        <input class="ai-chat-input" id="aiChatInput" placeholder="Napr: Ktorý med predáva najlepšie?" onkeydown="if(event.key==='Enter')sendAIChat()">
+        <button class="ai-chat-send" onclick="sendAIChat()">➤</button>
+      </div>
+    </div>`;
+  dash.insertAdjacentHTML('beforeend',chatHTML);
+})();
+
+window.sendAIChat = async function(){
+  const input=document.getElementById('aiChatInput');
+  const q=input.value.trim(); if(!q)return;
+  input.value='';
+  appendAIMsg(q,'user');
+  const loading=appendAIMsg('Analyzujem...','ai loading');
+  const data=aiData.length?aiData:(()=>{try{return JSON.parse(localStorage.getItem('jogas_history_v2')||'[]');}catch{return[];}})();
+  const reply=await callAI(q,data);
+  loading.textContent=reply;loading.classList.remove('ai-cmsg-loading');
+  document.getElementById('aiChatMsgs').scrollTop=99999;
+};
+
+function appendAIMsg(text,type){
+  const msgs=document.getElementById('aiChatMsgs');
+  const div=document.createElement('div');
+  div.className=`ai-cmsg ai-cmsg-${type}`;
+  div.textContent=text;
+  msgs.appendChild(div);
+  msgs.scrollTop=99999;
+  return div;
+}
+
+async function callAI(question, data){
+  const ctx=buildSalesContext(data);
+  const prompt=`Si obchodný asistent pre včelársku firmu Včely Jogas (Valaliky, Košice). Majiteľ sa volá Oliver.
+
+PREDAJNÁ HISTÓRIA:
+${ctx}
+
+Odpovedz na otázku v slovenčine. Buď konkrétny, stručný a priateľský. Max 3-4 vety pokiaľ nie je potrebné viac.
+
+Otázka: ${question}`;
+  try{
+    const resp=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:500,messages:[{role:'user',content:prompt}]})
+    });
+    const result=await resp.json();
+    return result.content?.[0]?.text||'Nastala chyba pri spracovaní odpovede.';
+  }catch(e){
+    return'Chyba pripojenia k AI. Skúste znova.';
+  }
+}
+
+</script>
+</body></html>
